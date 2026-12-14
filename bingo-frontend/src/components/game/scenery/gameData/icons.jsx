@@ -90,3 +90,14 @@ export function SoundIcon({ size = 18, className = "", muted = false }) {
     </svg>
   );
 }
+
+export function MusicIcon({ size = 18, className = "", muted = false }) {
+  return (
+    <svg width={size} height={size} className={className} {...base}>
+      <path d="M9 17V5l11-2v12" />
+      <circle cx="6" cy="17" r="3" />
+      <circle cx="17" cy="15" r="3" />
+      {muted && <path d="M3 3l18 18" />}
+    </svg>
+  );
+}

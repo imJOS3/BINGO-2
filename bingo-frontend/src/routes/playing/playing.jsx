@@ -11,9 +11,9 @@ import {
   ChartIcon,
   ChatIcon,
   MenuIcon,
-  SoundIcon,
   UsersIcon,
 } from "../../components/game/scenery/gameData/icons";
+import SoundControls from "../../components/game/scenery/gameData/SoundControls";
 import { getModeLabel } from "../../components/game/create/ModePatternPicker";
 import WrapperStructureBall from "../../components/game/scenery/structureBall/wrapperStructureBall";
 import WrapperSetting from "../../components/game/scenery/setting/wrapperSetting";
@@ -32,7 +32,7 @@ import SpectatorQueue from "../../components/game/scenery/cardBingo/SpectatorQue
 import ConsolationRoulette from "../../components/game/scenery/cardBingo/ConsolationRoulette";
 import JoinKeyGate from "../../components/game/searchGame/JoinKeyGate";
 import useSoundStore from "../../../store/soundStore";
-import { playSound, unlockAudio } from "../../utils/sound";
+import { playSound, startMusic, stopMusic, unlockAudio } from "../../utils/sound";
 
 export default function Playing({ id }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -64,14 +64,17 @@ export default function Playing({ id }) {
   const setSpectatorSeat = useUsersGame((s) => s.setSpectatorSeat);
   const setEliminatedSeat = useUsersGame((s) => s.setEliminatedSeat);
   const inQueue = spectatorGameId != null && String(spectatorGameId) === String(gameId);
-  const muted = useSoundStore((s) => s.muted);
-  const toggleMuted = useSoundStore((s) => s.toggleMuted);
+  const musicMuted = useSoundStore((s) => s.musicMuted);
+  const [audioReady, setAudioReady] = useState(false);
   const isMe = (uid) => userInfo?.id != null && uid != null && String(uid) === String(userInfo.id);
-  const playUnlessMuted = (name) => playSound(name, { muted: useSoundStore.getState().muted });
+  const playUnlessMuted = (name) => playSound(name, { muted: useSoundStore.getState().sfxMuted });
 
   // Browsers keep audio suspended until the first user gesture on the page.
   useEffect(() => {
-    const unlock = () => unlockAudio();
+    const unlock = () => {
+      unlockAudio();
+      setAudioReady(true);
+    };
     window.addEventListener("pointerdown", unlock, { once: true });
     window.addEventListener("keydown", unlock, { once: true });
     return () => {
@@ -79,6 +82,15 @@ export default function Playing({ id }) {
       window.removeEventListener("keydown", unlock);
     };
   }, []);
+
+  // Once audio is unlocked, follow the music toggle. Stop music on leave.
+  useEffect(() => {
+    if (!audioReady) return;
+    if (musicMuted) stopMusic();
+    else startMusic({ muted: false });
+  }, [audioReady, musicMuted]);
+
+  useEffect(() => () => stopMusic(), []);
 
   useEffect(() => {
     if (gameId) {
@@ -281,18 +293,9 @@ export default function Playing({ id }) {
             )}
           </button>
 
-          <button
-            type="button"
-            title={muted ? "Activar sonido" : "Silenciar sonido"}
-            aria-pressed={muted}
-            className="mt-auto flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-left transition hover:bg-white/20"
-            onClick={toggleMuted}
-          >
-            <SoundIcon size={16} muted={muted} className="text-white/85" />
-            <span className="flex-1 text-sm font-bold text-white">
-              {muted ? "Sin sonido" : "Sonido"}
-            </span>
-          </button>
+          <div className="mt-auto">
+            <SoundControls variant="full" />
+          </div>
 
           <button
             type="button"
@@ -355,16 +358,7 @@ export default function Playing({ id }) {
             <MenuIcon size={17} />
             Menú
           </button>
-          <button
-            type="button"
-            title={muted ? "Activar sonido" : "Silenciar sonido"}
-            aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
-            aria-pressed={muted}
-            className="flex items-center rounded-xl border border-white/25 bg-black/65 px-2.5 py-2.5 text-white backdrop-blur-sm"
-            onClick={toggleMuted}
-          >
-            <SoundIcon size={17} muted={muted} />
-          </button>
+          <SoundControls variant="compact" />
           <button
             type="button"
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold backdrop-blur-sm ${
