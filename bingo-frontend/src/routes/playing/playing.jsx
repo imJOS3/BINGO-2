@@ -11,6 +11,7 @@ import {
   ChartIcon,
   ChatIcon,
   MenuIcon,
+  SoundIcon,
   UsersIcon,
 } from "../../components/game/scenery/gameData/icons";
 import { getModeLabel } from "../../components/game/create/ModePatternPicker";
@@ -30,6 +31,8 @@ import TableToasts from "../../components/game/TableToasts";
 import SpectatorQueue from "../../components/game/scenery/cardBingo/SpectatorQueue";
 import ConsolationRoulette from "../../components/game/scenery/cardBingo/ConsolationRoulette";
 import JoinKeyGate from "../../components/game/searchGame/JoinKeyGate";
+import useSoundStore from "../../../store/soundStore";
+import { playSound, unlockAudio } from "../../utils/sound";
 
 export default function Playing({ id }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -61,6 +64,21 @@ export default function Playing({ id }) {
   const setSpectatorSeat = useUsersGame((s) => s.setSpectatorSeat);
   const setEliminatedSeat = useUsersGame((s) => s.setEliminatedSeat);
   const inQueue = spectatorGameId != null && String(spectatorGameId) === String(gameId);
+  const muted = useSoundStore((s) => s.muted);
+  const toggleMuted = useSoundStore((s) => s.toggleMuted);
+  const isMe = (uid) => userInfo?.id != null && uid != null && String(uid) === String(userInfo.id);
+  const playUnlessMuted = (name) => playSound(name, { muted: useSoundStore.getState().muted });
+
+  // Browsers keep audio suspended until the first user gesture on the page.
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     if (gameId) {
@@ -104,7 +122,10 @@ export default function Playing({ id }) {
 
     socket.on("gameWon", (payload) => {
       if (String(payload.gameId) !== String(gameId)) return;
-      if (payload.winner) setWinner(payload.winner);
+      if (payload.winner) {
+        setWinner(payload.winner);
+        playUnlessMuted(isMe(payload.winner.id) ? "winner" : "bingo");
+      }
       if (payload.game) setSelectedGame(payload.game);
       setStayAtTable(false);
       seatIfPromoted(payload);
@@ -142,6 +163,7 @@ export default function Playing({ id }) {
       if (!payload?.number) return;
       if (String(payload.gameId) !== String(gameId)) return;
       applyCalledNumber(gameId, payload.number, payload.letter);
+      playUnlessMuted("ball");
     });
 
     socket.on("spectatorsPromoted", (payload) => {
@@ -261,8 +283,21 @@ export default function Playing({ id }) {
 
           <button
             type="button"
+            title={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-pressed={muted}
+            className="mt-auto flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-left transition hover:bg-white/20"
+            onClick={toggleMuted}
+          >
+            <SoundIcon size={16} muted={muted} className="text-white/85" />
+            <span className="flex-1 text-sm font-bold text-white">
+              {muted ? "Sin sonido" : "Sonido"}
+            </span>
+          </button>
+
+          <button
+            type="button"
             title="Opciones de la partida"
-            className="mt-auto flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--bingo-amber)] px-3 py-2.5 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--bingo-amber)] px-3 py-2.5 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
             onClick={() => setIsMenuOpen(true)}
           >
             <MenuIcon size={16} />
@@ -322,6 +357,16 @@ export default function Playing({ id }) {
           </button>
           <button
             type="button"
+            title={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-pressed={muted}
+            className="flex items-center rounded-xl border border-white/25 bg-black/65 px-2.5 py-2.5 text-white backdrop-blur-sm"
+            onClick={toggleMuted}
+          >
+            <SoundIcon size={17} muted={muted} />
+          </button>
+          <button
+            type="button"
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold backdrop-blur-sm ${
               openPanel === "players"
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
@@ -339,10 +384,11 @@ export default function Playing({ id }) {
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
                 : "border-white/25 bg-black/65 text-white"
             }`}
+            aria-label="Tablero"
             onClick={() => togglePanel("stats")}
           >
             <BoardIcon size={17} className="text-sky-300" />
-            Tablero
+            <span className="hidden min-[400px]:inline">Tablero</span>
           </button>
           <button
             type="button"
@@ -351,10 +397,11 @@ export default function Playing({ id }) {
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
                 : "border-white/25 bg-black/65 text-white"
             }`}
+            aria-label="Chat"
             onClick={() => togglePanel("chat")}
           >
             <ChatIcon size={17} className="text-[var(--bingo-amber)]" />
-            Chat
+            <span className="hidden min-[400px]:inline">Chat</span>
             {unreadChat > 0 && (
               <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--bingo-red)] px-1 text-[0.6rem] font-bold">
                 {unreadChat > 9 ? "9+" : unreadChat}
@@ -382,7 +429,10 @@ export default function Playing({ id }) {
         <ConsolationRoulette
           payload={rafflePayload}
           onDone={() => {
-            if (rafflePayload.winner) setWinner(rafflePayload.winner);
+            if (rafflePayload.winner) {
+              setWinner(rafflePayload.winner);
+              playUnlessMuted(isMe(rafflePayload.winner.id) ? "winner" : "bingo");
+            }
             if (rafflePayload.game) setSelectedGame(rafflePayload.game);
             setEndedByRaffle(true);
             setRafflePayload(null);
