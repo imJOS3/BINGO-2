@@ -3,10 +3,23 @@
  * per mark placed on a called number. A player eliminated for a false bingo
  * in the last minute gets none.
  */
-export const ticketsFor = ({ eliminated, marks }) => (eliminated ? 0 : marks + 1);
+export interface RaffleEntry {
+  tickets: number;
+}
+
+export const ticketsFor = ({
+  eliminated,
+  marks,
+}: {
+  eliminated: boolean;
+  marks: number;
+}): number => (eliminated ? 0 : marks + 1);
 
 /** Weighted draw by tickets. `random` is injectable for tests. */
-export const drawWinner = (participants, random = Math.random) => {
+export const drawWinner = <T extends RaffleEntry>(
+  participants: T[],
+  random: () => number = Math.random
+): T | null => {
   const total = participants.reduce((sum, p) => sum + p.tickets, 0);
   if (!total) return null;
 

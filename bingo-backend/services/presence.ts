@@ -1,6 +1,17 @@
 import games from "../model/games.js";
 import { getIO } from "../socket.js";
 import { removePlayerFromGame, closeDesertedGame } from "./playerRoster.js";
+import type { Socket } from "socket.io";
+import type { PresenceChange, PresencePlayer, PresenceStatus } from "../types/socket-events.js";
+
+type GameId = number | string;
+
+interface PresenceEntry {
+  nickname: string;
+  sockets: Set<string>;
+  status: PresenceStatus;
+  graceTimer: NodeJS.Timeout | null;
+}
 
 /** Margen para volver tras recargar la página antes de soltar la silla. */
 const RECONNECT_GRACE_MS = 20000;
@@ -8,26 +19,30 @@ const RECONNECT_GRACE_MS = 20000;
 const DESERTED_CLOSE_MS = 60000;
 
 /** gameId -> userId -> { nickname, sockets, status, graceTimer } */
-const rooms = new Map();
+const rooms = new Map<string, Map<string, PresenceEntry>>();
 /** socket.id -> { gameId, userId } */
-const socketIndex = new Map();
+const socketIndex = new Map<string, { gameId: string; userId: string }>();
 /** gameId -> timeout */
-const desertedTimers = new Map();
+const desertedTimers = new Map<string, NodeJS.Timeout>();
 
-const roomOf = (gameId) => {
+const roomOf = (gameId: GameId): Map<string, PresenceEntry> => {
   const key = String(gameId);
-  if (!rooms.has(key)) rooms.set(key, new Map());
-  return rooms.get(key);
+  let room = rooms.get(key);
+  if (!room) {
+    room = new Map();
+    rooms.set(key, room);
+  }
+  return room;
 };
 
-const clearGrace = (entry) => {
+const clearGrace = (entry: PresenceEntry | undefined) => {
   if (entry?.graceTimer) {
     clearTimeout(entry.graceTimer);
     entry.graceTimer = null;
   }
 };
 
-const snapshot = (gameId) => {
+const snapshot = (gameId: GameId): PresencePlayer[] => {
   const room = rooms.get(String(gameId));
   if (!room) return [];
   return [...room.entries()]
@@ -39,7 +54,7 @@ const snapshot = (gameId) => {
     }));
 };
 
-const emitPresence = (gameId, change = null) => {
+const emitPresence = (gameId: GameId, change: PresenceChange | null = null) => {
   const io = getIO();
   if (!io) return;
   io.to(`game:${gameId}`).emit("playerPresence", {
@@ -49,9 +64,9 @@ const emitPresence = (gameId, change = null) => {
   });
 };
 
-export const onlineCount = (gameId) => snapshot(gameId).length;
+export const onlineCount = (gameId: GameId): number => snapshot(gameId).length;
 
-export const presenceMap = (gameId) => {
+export const presenceMap = (gameId: GameId): Record<string, PresenceStatus> => {
   const room = rooms.get(String(gameId));
   if (!room) return {};
   return Object.fromEntries(
@@ -62,7 +77,7 @@ export const presenceMap = (gameId) => {
   );
 };
 
-const cancelDesertedCheck = (gameId) => {
+const cancelDesertedCheck = (gameId: GameId) => {
   const key = String(gameId);
   const timer = desertedTimers.get(key);
   if (timer) {
@@ -72,7 +87,7 @@ const cancelDesertedCheck = (gameId) => {
 };
 
 /** Cierra la mesa si pasa el tiempo y sigue sin nadie conectado. */
-const scheduleDesertedCheck = (gameId) => {
+const scheduleDesertedCheck = (gameId: GameId) => {
   const key = String(gameId);
   cancelDesertedCheck(gameId);
 
@@ -100,7 +115,14 @@ const scheduleDesertedCheck = (gameId) => {
   );
 };
 
-export const joinPresence = (socket, { gameId, userId, nickname }) => {
+export const joinPresence = (
+  socket: Socket,
+  {
+    gameId,
+    userId,
+    nickname,
+  }: { gameId?: GameId; userId?: number | string | null; nickname?: string }
+) => {
   if (!gameId || userId == null) return;
 
   const prev = socketIndex.get(socket.id);
@@ -108,7 +130,7 @@ export const joinPresence = (socket, { gameId, userId, nickname }) => {
 
   const uid = String(userId);
   const room = roomOf(gameId);
-  const existing = room.get(uid) || {
+  const existing: PresenceEntry = room.get(uid) || {
     nickname: nickname || "Jugador",
     sockets: new Set(),
     status: "online",
@@ -134,13 +156,13 @@ export const joinPresence = (socket, { gameId, userId, nickname }) => {
   });
 };
 
-export const setAway = (socket, away) => {
+export const setAway = (socket: Socket, away: boolean) => {
   const meta = socketIndex.get(socket.id);
   if (!meta) return;
   const entry = rooms.get(meta.gameId)?.get(meta.userId);
   if (!entry || entry.sockets.size === 0) return;
 
-  const next = away ? "away" : "online";
+  const next: PresenceStatus = away ? "away" : "online";
   if (entry.status === next) return;
   entry.status = next;
 
@@ -152,14 +174,14 @@ export const setAway = (socket, away) => {
   });
 };
 
-export const leavePresence = (socket, { silent = false } = {}) => {
+export const leavePresence = (socket: Socket, { silent = false } = {}) => {
   const meta = socketIndex.get(socket.id);
   if (!meta) return;
   socketIndex.delete(socket.id);
 
   const room = rooms.get(meta.gameId);
   const entry = room?.get(meta.userId);
-  if (!entry) return;
+  if (!room || !entry) return;
 
   entry.sockets.delete(socket.id);
   if (entry.sockets.size > 0) return;
@@ -191,10 +213,10 @@ export const leavePresence = (socket, { silent = false } = {}) => {
 };
 
 /** Tras el margen de reconexión: en sala de espera libera la silla. */
-const releaseSeat = async (gameId, userId) => {
+const releaseSeat = async (gameId: GameId, userId: GameId) => {
   const room = rooms.get(String(gameId));
   const entry = room?.get(String(userId));
-  if (!entry || entry.sockets.size > 0) return;
+  if (!room || !entry || entry.sockets.size > 0) return;
 
   clearGrace(entry);
   room.delete(String(userId));

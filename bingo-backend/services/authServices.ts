@@ -2,10 +2,15 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import User from "../model/Users.js";
+import type { UserInstance } from "../types/models.js";
+import { HttpError } from "../utils/httpError.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-const signToken = (user, extra = {}) => {
+const signToken = (
+  user: Pick<UserInstance, "id" | "nickname" | "provider">,
+  extra: { isGuest?: boolean } = {}
+): string => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured");
   }
@@ -41,9 +46,7 @@ const uniqueDisplayNickname = async (displayName) => {
 export const loginAsGuest = async (nickname) => {
   const trimmed = String(nickname || "").trim();
   if (trimmed.length < 2 || trimmed.length > 20) {
-    const err = new Error("El nombre debe tener entre 2 y 20 caracteres");
-    err.statusCode = 400;
-    throw err;
+    throw new HttpError("El nombre debe tener entre 2 y 20 caracteres", 400);
   }
 
   const finalNickname = await uniqueDisplayNickname(trimmed);
@@ -183,11 +186,10 @@ export const register = async (email, password, nickname) => {
   } catch (error) {
     if (error.name === "SequelizeUniqueConstraintError") {
       const field = error.errors?.[0]?.path;
-      const err = new Error(
-        field === "nickname" ? "Nickname already in use" : "Email already registered"
+      throw new HttpError(
+        field === "nickname" ? "Nickname already in use" : "Email already registered",
+        409
       );
-      err.statusCode = 409;
-      throw err;
     }
     throw error;
   }

@@ -18,22 +18,22 @@ export const BingoControllerCalledNumber = async (req, res) => {
 
     const result = await callNextNumber(gameId);
 
-    if (result.notFound) {
+    if ("notFound" in result) {
       return res.status(404).json({ message: "Game not found" });
     }
-    if (result.finished) {
+    if ("finished" in result) {
       return res.status(409).json({
         message: "Game already finished",
         winner: result.winner,
         game: result.game,
       });
     }
-    if (result.invalidStatus) {
+    if ("invalidStatus" in result) {
       return res.status(400).json({
         message: "No se puede cantar ahora",
       });
     }
-    if (result.allCalled) {
+    if ("allCalled" in result) {
       return res.status(400).json({ message: "All numbers have been called" });
     }
 

@@ -1,9 +1,10 @@
 import { DataTypes } from "sequelize";
 import db from "../database/db.js";
+import type { BingoCardInstance } from "../types/models.js";
 import User from "./Users.js";
 import Game from "./games.js";
 
-const BingoCards = db.define(
+const BingoCards = db.define<BingoCardInstance>(
   "bingoCards",
   {
     id: {

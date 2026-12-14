@@ -58,8 +58,8 @@ const ensureGameColumns = async () => {
   }
 
   try {
-    const [missing] = await db.query(
-      "SELECT id FROM games WHERE room_code IS NULL OR room_code = ''"
+    const [missing] = /** @type {[Array<{ id: number }>, unknown]} */ (
+      await db.query("SELECT id FROM games WHERE room_code IS NULL OR room_code = ''")
     );
     for (const row of missing) {
       for (let attempt = 0; attempt < 16; attempt++) {

@@ -1,8 +1,9 @@
 import { DataTypes } from "sequelize";
 import db from "../database/db.js";
+import type { CalledNumberInstance } from "../types/models.js";
 import Game from "./games.js";
 
-const CalledNumbers = db.define(
+const CalledNumbers = db.define<CalledNumberInstance>(
   "CalledNumbers",
   {
     id: {

@@ -1,7 +1,8 @@
 import { DataTypes } from "sequelize";
 import db from "../database/db.js";
+import type { UserInstance } from "../types/models.js";
 
-const User = db.define(
+const User = db.define<UserInstance>(
   "User",
   {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },

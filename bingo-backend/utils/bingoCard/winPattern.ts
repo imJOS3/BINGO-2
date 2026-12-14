@@ -1,13 +1,18 @@
-const LETTERS = ["B", "I", "N", "G", "O"];
+import type { BingoLetter, CardNumbers, WinPattern } from "../../types/models.js";
+
+/** A card cell: column letter + row index (0–4). */
+export type Cell = [BingoLetter, number];
+
+const LETTERS: BingoLetter[] = ["B", "I", "N", "G", "O"];
 const ROWS = [0, 1, 2, 3, 4];
 
-const isFree = (letter, row) => letter === "N" && row === 2;
+const isFree = (letter: BingoLetter, row: number) => letter === "N" && row === 2;
 
-const columnCells = (letter) => ROWS.map((row) => [letter, row]);
+const columnCells = (letter: BingoLetter): Cell[] => ROWS.map((row): Cell => [letter, row]);
 
-const customCells = (pattern) => {
+const customCells = (pattern: unknown): Cell[] => {
   if (!Array.isArray(pattern)) return [];
-  const cells = [];
+  const cells: Cell[] = [];
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 5; col++) {
       if (pattern[row]?.[col]) cells.push([LETTERS[col], row]);
@@ -17,7 +22,7 @@ const customCells = (pattern) => {
 };
 
 /** Casillas que hay que tapar para ganar, según el modo (1-9). */
-export const patternCells = (gameModeId, winPattern) => {
+export const patternCells = (gameModeId: unknown, winPattern?: WinPattern | unknown): Cell[] => {
   const mode = Number(gameModeId) || 1;
 
   if (mode === 9) {
@@ -27,9 +32,9 @@ export const patternCells = (gameModeId, winPattern) => {
 
   switch (mode) {
     case 2:
-      return LETTERS.map((letter, i) => [letter, i]);
+      return LETTERS.map((letter, i): Cell => [letter, i]);
     case 3:
-      return LETTERS.map((letter, i) => [letter, 4 - i]);
+      return LETTERS.map((letter, i): Cell => [letter, 4 - i]);
     case 4:
       return columnCells("B");
     case 5:
@@ -45,7 +50,11 @@ export const patternCells = (gameModeId, winPattern) => {
   }
 };
 
-const numberAt = (numbers, letter, row) => {
+const numberAt = (
+  numbers: Partial<CardNumbers> | null | undefined,
+  letter: BingoLetter,
+  row: number
+): number | null => {
   const value = numbers?.[letter]?.[row];
   return typeof value === "number" ? value : null;
 };
@@ -55,7 +64,11 @@ const numberAt = (numbers, letter, row) => {
  * jugador: así nadie pierde una victoria porque su última ficha viajaba
  * todavía hacia el servidor.
  */
-export const hasBingo = (numbers, calledSet, cells) => {
+export const hasBingo = (
+  numbers: Partial<CardNumbers> | null | undefined,
+  calledSet: Set<number>,
+  cells: Cell[]
+): boolean => {
   if (!numbers || !Array.isArray(cells) || !cells.length) return false;
 
   return cells.every(([letter, row]) => {
@@ -65,7 +78,7 @@ export const hasBingo = (numbers, calledSet, cells) => {
   });
 };
 
-const asObject = (value) => {
+const asObject = (value: unknown): Record<string, any> | null => {
   if (!value) return null;
   if (typeof value === "string") {
     try {
@@ -79,7 +92,11 @@ const asObject = (value) => {
 };
 
 /** Fichas que el jugador puso sobre números realmente cantados. */
-export const countValidMarks = (numbers, calledSet, marked) => {
+export const countValidMarks = (
+  numbers: unknown,
+  calledSet: Set<number>,
+  marked: unknown
+): number => {
   const marks = asObject(marked);
   if (!marks || Array.isArray(marks)) return 0;
 

@@ -2,12 +2,25 @@ import games from "../model/games.js";
 import CalledNumbers from "../model/calledNumber.js";
 import db from "../database/db.js";
 import { getIO } from "../socket.js";
+import type { CalledNumberInstance, GameInstance, GameStatus } from "../types/models.js";
+
+type GameId = number | string;
+
+export type CallResult =
+  | { notFound: true }
+  | { finished: true; game: GameInstance; winner: { id: number | null; nickname: string | null } }
+  | { invalidStatus: true; status: GameStatus }
+  | { allCalled: true; calledCount: number }
+  | { row: CalledNumberInstance; number: number; letter: string; calledCount: number };
 
 const CALL_EVERY_MS = 5000;
 const FIRST_DELAY_MS = 2000;
-const timers = new Map();
+const timers = new Map<
+  string,
+  { timeout: NodeJS.Timeout | null; interval: NodeJS.Timeout | null }
+>();
 
-export const letterOf = (number) => {
+export const letterOf = (number: number): string => {
   if (number >= 1 && number <= 15) return "B";
   if (number >= 16 && number <= 30) return "I";
   if (number >= 31 && number <= 45) return "N";
@@ -16,9 +29,9 @@ export const letterOf = (number) => {
   return "";
 };
 
-const timerKey = (gameId) => String(gameId);
+const timerKey = (gameId: GameId) => String(gameId);
 
-export const stopBallCaller = (gameId) => {
+export const stopBallCaller = (gameId: GameId) => {
   const key = timerKey(gameId);
   const handle = timers.get(key);
   if (!handle) return;
@@ -27,7 +40,10 @@ export const stopBallCaller = (gameId) => {
   timers.delete(key);
 };
 
-const emitCalled = (gameId, payload) => {
+const emitCalled = (
+  gameId: GameId,
+  payload: { number: number; letter: string; calledCount: number; calledAt: Date | string }
+) => {
   const io = getIO();
   if (!io) return;
   io.emit("numberCalled", {
@@ -36,8 +52,8 @@ const emitCalled = (gameId, payload) => {
   });
 };
 
-export const callNextNumber = async (gameId) => {
-  const result = await db.transaction(async (t) => {
+export const callNextNumber = async (gameId: GameId): Promise<CallResult> => {
+  const result = await db.transaction(async (t): Promise<CallResult> => {
     const game = await games.findByPk(gameId, {
       transaction: t,
       lock: t.LOCK.UPDATE,
@@ -82,11 +98,8 @@ export const callNextNumber = async (gameId) => {
     };
   });
 
-  if (result.finished || result.invalidStatus || result.notFound) {
-    stopBallCaller(gameId);
-    return result;
-  }
-  if (result.allCalled) {
+  // Finished, not playing, missing or all 75 balls out: stop calling.
+  if (!("row" in result)) {
     stopBallCaller(gameId);
     return result;
   }
@@ -101,7 +114,7 @@ export const callNextNumber = async (gameId) => {
   return result;
 };
 
-export const startBallCaller = (gameId) => {
+export const startBallCaller = (gameId: GameId | null | undefined) => {
   if (!gameId) return;
   const key = timerKey(gameId);
   if (timers.has(key)) return;
@@ -125,7 +138,7 @@ export const startBallCaller = (gameId) => {
   timers.set(key, { timeout, interval: null });
 };
 
-export const restartBallCaller = (gameId) => {
+export const restartBallCaller = (gameId: GameId) => {
   stopBallCaller(gameId);
   startBallCaller(gameId);
 };

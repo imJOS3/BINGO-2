@@ -1,8 +1,8 @@
-// models/GameMode.js
 import { DataTypes } from "sequelize";
 import db from "../database/db.js";
+import type { GameModeInstance } from "../types/models.js";
 
-const GameMode = db.define(
+const GameMode = db.define<GameModeInstance>(
   "GameMode",
   {
     name: {

@@ -10,15 +10,20 @@ import { promoteSpectators } from "./playerRoster.js";
 import { countValidMarks } from "../utils/bingoCard/winPattern.js";
 import { toClientGame } from "../utils/gamePublic.js";
 import { drawWinner, ticketsFor } from "../utils/raffle.js";
+import type { GameInstance } from "../types/models.js";
+import type { RaffleParticipant } from "../types/socket-events.js";
+
+type GameId = number | string;
+type ClockGame = Pick<GameInstance, "game_time" | "started_at"> & Partial<GameInstance>;
 
 /** Tramo final en el que cantar un bingo falso deja fuera de la ronda. */
 export const LAST_CALL_MS = 60000;
 
-const timers = new Map();
+const timers = new Map<string, NodeJS.Timeout>();
 
-const key = (gameId) => String(gameId);
+const key = (gameId: GameId) => String(gameId);
 
-export const remainingMs = (game) => {
+export const remainingMs = (game: ClockGame | null | undefined): number => {
   const total = (Number(game?.game_time) || 0) * 60000;
   if (!game?.started_at) return total;
 
@@ -29,17 +34,17 @@ export const remainingMs = (game) => {
 };
 
 /** Últimos segundos de la ronda: aquí fallar un bingo cuesta la silla. */
-export const isLastCall = (game) =>
+export const isLastCall = (game: ClockGame | null | undefined): boolean =>
   game?.game_status === "in_progress" && remainingMs(game) <= LAST_CALL_MS;
 
-export const cancelTimeUp = (gameId) => {
+export const cancelTimeUp = (gameId: GameId) => {
   const handle = timers.get(key(gameId));
   if (!handle) return;
   clearTimeout(handle);
   timers.delete(key(gameId));
 };
 
-export const scheduleTimeUp = (game) => {
+export const scheduleTimeUp = (game: GameInstance | null | undefined) => {
   if (!game?.id) return;
   cancelTimeUp(game.id);
   if (game.game_status !== "in_progress") return;
@@ -64,10 +69,14 @@ export const resumeTimeUps = async () => {
   }
 };
 
-export const runConsolationRaffle = async (gameId) => {
+type RaffleTx =
+  | { skipped: true; reschedule?: GameInstance }
+  | { game: GameInstance; participants: RaffleParticipant[]; winner: RaffleParticipant | null };
+
+export const runConsolationRaffle = async (gameId: GameId) => {
   cancelTimeUp(gameId);
 
-  const result = await db.transaction(async (t) => {
+  const result = await db.transaction(async (t): Promise<RaffleTx> => {
     const game = await games.findByPk(gameId, {
       transaction: t,
       lock: t.LOCK.UPDATE,
@@ -122,7 +131,7 @@ export const runConsolationRaffle = async (gameId) => {
     return { game, participants, winner };
   });
 
-  if (result.skipped) {
+  if ("skipped" in result) {
     if (result.reschedule) scheduleTimeUp(result.reschedule);
     return result;
   }
@@ -132,7 +141,7 @@ export const runConsolationRaffle = async (gameId) => {
 
   const payload = {
     gameId: Number(gameId),
-    reason: "timeUp",
+    reason: "timeUp" as const,
     participants: result.participants,
     totalTickets: result.participants.reduce((sum, p) => sum + p.tickets, 0),
     winner: result.winner

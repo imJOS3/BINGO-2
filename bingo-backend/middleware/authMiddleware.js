@@ -6,11 +6,20 @@ const bearerToken = (req) => {
   return scheme === "Bearer" && token ? token : null;
 };
 
-/** Decodes a JWT; returns `{ id, nickname, ... }` or null if missing/invalid/expired. */
+/**
+ * @typedef {{ id: number, nickname: string, isGuest?: boolean, provider?: string }} TokenPayload
+ */
+
+/**
+ * Decodes a JWT; returns its payload or null if missing/invalid/expired.
+ * @param {string | null | undefined} token
+ * @returns {TokenPayload | null}
+ */
 export const decodeToken = (token) => {
   if (!token || !process.env.JWT_SECRET) return null;
   try {
-    return jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    return typeof payload === "object" ? /** @type {TokenPayload} */ (payload) : null;
   } catch {
     return null;
   }

@@ -13,6 +13,7 @@ import { onlineCount } from "../services/presence.js";
 import { Op } from "sequelize";
 import { generateRoomCode, isRoomCodeShape, normalizeRoomCode } from "../utils/roomCode.js";
 import { asPublic, resolveJoinKey, toClientGame } from "../utils/gamePublic.js";
+import { HttpError } from "../utils/httpError.js";
 
 const sameId = (a, b) => Number(a) === Number(b);
 
@@ -48,21 +49,15 @@ const findGameByRef = async (ref) => {
   });
 };
 
-const HttpError = (message, status) => {
-  const error = new Error(message);
-  error.statusCode = status;
-  return error;
-};
-
 const normalizeCustomPattern = (win_pattern) => {
   if (!Array.isArray(win_pattern) || win_pattern.length !== 5) {
-    throw HttpError("El modo personalizado necesita un patrón 5x5", 400);
+    throw new HttpError("El modo personalizado necesita un patrón 5x5", 400);
   }
   const pattern = win_pattern.map((row) =>
     Array.isArray(row) ? row.slice(0, 5).map(Boolean) : [false, false, false, false, false]
   );
   if (pattern.flat().length !== 25 || !pattern.flat().some(Boolean)) {
-    throw HttpError("El patrón debe incluir al menos una casilla", 400);
+    throw new HttpError("El patrón debe incluir al menos una casilla", 400);
   }
   return pattern;
 };
@@ -74,7 +69,7 @@ const resolveModeAndPattern = (game_mode_id, win_pattern, fallbackMode, fallback
       : Number(fallbackMode) || 1;
 
   if (!Number.isInteger(modeId) || modeId < 1 || modeId > 9) {
-    throw HttpError("Modo de juego no válido", 400);
+    throw new HttpError("Modo de juego no válido", 400);
   }
 
   if (modeId === 9) {
@@ -114,6 +109,7 @@ export const createGame = async (req, res) => {
     }
 
     const isPublicGame = asPublic(is_public);
+    /** @type {string | null} */
     let joinKey = null;
     if (!isPublicGame) {
       try {
@@ -699,16 +695,20 @@ export const claimWin = async (req, res) => {
       return res.status(400).json({ message: "La partida no está en juego" });
     }
 
+    const { game: wonGame, winner } = result;
+    if (!wonGame || !winner) throw new Error("claimWin: transaction returned no game");
+
+    /** @type {{ gameId: number, winner: { id: number, nickname: string }, game: any, promoted?: number[] }} */
     const payload = {
-      gameId: result.game.id,
-      winner: result.winner,
-      game: toClientGame(result.game),
+      gameId: wonGame.id,
+      winner,
+      game: toClientGame(wonGame),
     };
 
     if (!result.alreadyFinished) {
-      stopBallCaller(result.game.id);
-      cancelTimeUp(result.game.id);
-      const promoted = await promoteSpectators(result.game.id);
+      stopBallCaller(wonGame.id);
+      cancelTimeUp(wonGame.id);
+      const promoted = await promoteSpectators(wonGame.id);
       payload.promoted = promoted;
       const io = getIO();
       if (io) {

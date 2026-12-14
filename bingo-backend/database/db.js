@@ -33,7 +33,8 @@ const resolveDbHost = async (host) => {
 
 const createMysql = async () => {
   const resolvedHost = await resolveDbHost(dbHost);
-  return new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASSWORD, {
+  const env = /** @type {Record<string, string>} */ (process.env);
+  return new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD, {
     host: resolvedHost,
     port: Number(process.env.DB_PORT) || 3306,
     dialect: "mysql",
