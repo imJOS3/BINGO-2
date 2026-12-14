@@ -23,6 +23,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
     },
   ],
   tags: [
+    { name: "Sistema", description: "Estado del servidor" },
     { name: "Auth", description: "Registro, login, invitado y Google" },
     { name: "Mesas", description: "Crear, listar, configurar e iniciar partidas" },
     { name: "Jugadores", description: "Unirse, salir y roster" },
@@ -295,6 +296,29 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
   },
   security: [{ bearerAuth: [] }, {}],
   paths: {
+    "/health": {
+      get: {
+        tags: ["Sistema"],
+        summary: "Liveness del servidor (no consulta MySQL)",
+        responses: {
+          200: {
+            description: "Servidor activo",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    status: { type: "string", example: "ok" },
+                    uptime: { type: "integer", example: 42 },
+                    database: { type: "string", enum: ["connected", "connecting"] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
     "/login": {
       post: {
         tags: ["Auth"],

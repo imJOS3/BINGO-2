@@ -138,8 +138,11 @@ export default function GameData() {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-6xl flex-col px-3 pt-3 sm:px-5 md:h-full md:min-h-0"
-      style={{ paddingBottom: "max(5.5rem, calc(4.5rem + env(safe-area-inset-bottom)))" }}
+      className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col overflow-y-auto px-3 pt-3 sm:px-5 md:overflow-hidden"
+      style={{
+        paddingBottom:
+          "max(5.25rem, calc(4.25rem + env(safe-area-inset-bottom)))",
+      }}
     >
       <motion.div
         className="mb-2 flex shrink-0 items-center justify-between gap-2"
@@ -161,9 +164,9 @@ export default function GameData() {
         )}
       </motion.div>
 
-      <div className="flex flex-col gap-3 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-stretch">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-stretch md:gap-3">
         <motion.div
-          className="flex flex-col gap-2 md:min-h-0"
+          className="flex shrink-0 flex-col gap-2 md:min-h-0"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
@@ -173,12 +176,12 @@ export default function GameData() {
         </motion.div>
 
         <motion.div
-          className="flex flex-col items-center gap-2 md:min-h-0"
+          className="flex min-h-0 flex-1 flex-col items-center gap-2"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <div className="flex w-full justify-center md:min-h-0 md:flex-1">
+          <div className="flex min-h-0 w-full flex-1 justify-center">
             <BingoCard compact />
           </div>
 
@@ -190,7 +193,7 @@ export default function GameData() {
           <div className="w-full max-w-md shrink-0">{startControl}</div>
         </motion.div>
 
-        <div className="flex flex-col gap-2 md:hidden">{sideActions}</div>
+        <div className="flex shrink-0 flex-col gap-2 md:hidden">{sideActions}</div>
       </div>
 
       {showPlayers && <GamePlayers onClose={() => setShowPlayers(false)} />}
