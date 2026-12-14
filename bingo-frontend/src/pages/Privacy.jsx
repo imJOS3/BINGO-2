@@ -8,7 +8,7 @@ export default function Privacy() {
       updated="3 de septiembre de 2026"
     >
       <p>
-        Esta política explica qué datos usa Bingonline (bingonline.fun) para
+        Esta política explica qué datos usa Bingonline para
         que puedas entrar, jugar en una mesa y hablar en el chat. El servicio
         es un bingo social: no pedimos pagos ni datos de tarjetas.
       </p>

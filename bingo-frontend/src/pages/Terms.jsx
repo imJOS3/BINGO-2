@@ -8,7 +8,7 @@ export default function Terms() {
       updated="3 de septiembre de 2026"
     >
       <p>
-        Estos términos regulan el uso de Bingonline (bingonline.fun), un bingo
+        Estos términos regulan el uso de Bingonline, un bingo
         social en tiempo real para jugar en mesas con otras personas. Al entrar
         al sitio, crear una cuenta, unirte como invitado o usar Google, aceptas
         estas reglas.
