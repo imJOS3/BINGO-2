@@ -11,25 +11,38 @@ export const MUSIC_MUTE_KEY = "bingo.musicMuted";
 
 /** @type {Record<string, Tone[]>} */
 export const SOUNDS = {
-  // Soft "pop" when a new ball is drawn.
+  // Bright bell "ding" when a new ball is drawn — like a bingo cage chime.
   ball: [
-    { freq: 660, at: 0, duration: 0.09, type: "triangle", gain: 0.18 },
-    { freq: 990, at: 0.07, duration: 0.12, type: "triangle", gain: 0.14 },
+    { freq: 1046.5, at: 0, duration: 0.22, type: "sine", gain: 0.22 }, // C6 body
+    { freq: 1568.0, at: 0.015, duration: 0.16, type: "sine", gain: 0.1 }, // G6 shimmer
+    { freq: 2093.0, at: 0.015, duration: 0.1, type: "sine", gain: 0.05 }, // C7 sparkle
   ],
-  // Light click when the player marks a number on their card.
-  mark: [{ freq: 880, at: 0, duration: 0.06, type: "sine", gain: 0.12 }],
-  // Someone else shouted bingo.
+  // Light "tick" when the player marks a number on their card.
+  mark: [{ freq: 740, at: 0, duration: 0.07, type: "sine", gain: 0.13 }],
+  // Confident rising cue when entering the site / joining a table.
+  enter: [
+    { freq: 523.25, at: 0, duration: 0.12, type: "triangle", gain: 0.18 }, // C5
+    { freq: 659.25, at: 0.09, duration: 0.12, type: "triangle", gain: 0.18 }, // E5
+    { freq: 783.99, at: 0.18, duration: 0.24, type: "triangle", gain: 0.2 }, // G5
+  ],
+  // Someone else shouted bingo — a quick, friendly alert.
   bingo: [
-    { freq: 523, at: 0, duration: 0.14, type: "square", gain: 0.08 },
-    { freq: 659, at: 0.12, duration: 0.14, type: "square", gain: 0.08 },
-    { freq: 784, at: 0.24, duration: 0.22, type: "square", gain: 0.08 },
+    { freq: 659.25, at: 0, duration: 0.12, type: "triangle", gain: 0.16 }, // E5
+    { freq: 880.0, at: 0.11, duration: 0.2, type: "triangle", gain: 0.16 }, // A5
   ],
-  // You won (bingo or raffle).
+  // You won (bingo or raffle) — a cheerful ascending fanfare.
   winner: [
-    { freq: 523, at: 0, duration: 0.12, type: "triangle", gain: 0.2 },
-    { freq: 659, at: 0.11, duration: 0.12, type: "triangle", gain: 0.2 },
-    { freq: 784, at: 0.22, duration: 0.12, type: "triangle", gain: 0.2 },
-    { freq: 1047, at: 0.33, duration: 0.45, type: "triangle", gain: 0.22 },
+    { freq: 523.25, at: 0, duration: 0.13, type: "triangle", gain: 0.22 }, // C5
+    { freq: 659.25, at: 0.12, duration: 0.13, type: "triangle", gain: 0.22 }, // E5
+    { freq: 783.99, at: 0.24, duration: 0.13, type: "triangle", gain: 0.22 }, // G5
+    { freq: 1046.5, at: 0.36, duration: 0.45, type: "triangle", gain: 0.24 }, // C6 hold
+    { freq: 1318.5, at: 0.42, duration: 0.5, type: "sine", gain: 0.12 }, // E6 shimmer
+  ],
+  // The round/game ended (for everyone) — a gentle resolving cadence.
+  gameOver: [
+    { freq: 783.99, at: 0, duration: 0.16, type: "triangle", gain: 0.16 }, // G5
+    { freq: 659.25, at: 0.16, duration: 0.16, type: "triangle", gain: 0.16 }, // E5
+    { freq: 523.25, at: 0.32, duration: 0.42, type: "triangle", gain: 0.18 }, // C5 resolve
   ],
 };
 
@@ -132,39 +145,66 @@ export function playSound(name, options = {}) {
 
 // --- Background music ---------------------------------------------------------
 
-// A calm four-chord loop (Am – F – C – G), arpeggiated softly. Frequencies in Hz.
-const MUSIC_CHORDS = [
-  [220.0, 261.63, 329.63], // Am
-  [174.61, 220.0, 261.63], // F
-  [196.0, 261.63, 329.63], // C/G
-  [196.0, 246.94, 293.66], // G
+// An upbeat, bingo-hall-style loop: a classic I–vi–IV–V progression (C–Am–F–G)
+// with a soft bass note per bar and a bouncy arpeggio over it. Frequencies in Hz.
+const MUSIC_BARS = [
+  { bass: 130.81, notes: [261.63, 329.63, 392.0, 523.25] }, // C:  C3 | C4 E4 G4 C5
+  { bass: 110.0, notes: [220.0, 261.63, 329.63, 440.0] }, // Am: A2 | A3 C4 E4 A4
+  { bass: 174.61, notes: [261.63, 349.23, 440.0, 523.25] }, // F:  F3 | C4 F4 A4 C5
+  { bass: 196.0, notes: [246.94, 293.66, 392.0, 493.88] }, // G:  G3 | B3 D4 G4 B4
 ];
-const MUSIC_BEAT = 0.5; // seconds per arpeggio note
-const MUSIC_NOTES_PER_CHORD = 4;
-const MUSIC_GAIN = 0.07;
+// Which chord note each eighth plays — a gentle up-and-down bounce.
+const MUSIC_ARP = [0, 2, 1, 3, 2, 3, 1, 2];
+const MUSIC_EIGHTH = 0.3; // seconds per eighth note (~100 BPM)
+const MUSIC_STEPS_PER_BAR = MUSIC_ARP.length;
+const MUSIC_GAIN = 0.06;
 
 /** @type {{ timer: ReturnType<typeof setInterval> | null, master: GainNode | null, nextTime: number, step: number }} */
 const music = { timer: null, master: null, nextTime: 0, step: 0 };
 
-function scheduleMusicNote(ctx, master) {
-  const chord = MUSIC_CHORDS[Math.floor(music.step / MUSIC_NOTES_PER_CHORD) % MUSIC_CHORDS.length];
-  const noteInChord = music.step % MUSIC_NOTES_PER_CHORD;
-  // Walk up the chord then rest on the root again for a gentle shape.
-  const freq = chord[noteInChord % chord.length];
-  const start = music.nextTime;
-  const end = start + MUSIC_BEAT * 0.9;
+function playMusicTone(ctx, master, freq, start, duration, type, peak) {
+  const end = start + duration;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = "sine";
+  osc.type = type;
   osc.frequency.setValueAtTime(freq, start);
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(0.9, start + 0.08);
+  gain.gain.exponentialRampToValueAtTime(peak, start + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001, end);
   osc.connect(gain).connect(master);
   osc.start(start);
   osc.stop(end + 0.05);
-  music.step = (music.step + 1) % (MUSIC_CHORDS.length * MUSIC_NOTES_PER_CHORD);
-  music.nextTime += MUSIC_BEAT;
+}
+
+function scheduleMusicNote(ctx, master) {
+  const bar = MUSIC_BARS[Math.floor(music.step / MUSIC_STEPS_PER_BAR) % MUSIC_BARS.length];
+  const eighth = music.step % MUSIC_STEPS_PER_BAR;
+  const t = music.nextTime;
+  // Warm bass note held for the whole bar.
+  if (eighth === 0) {
+    playMusicTone(
+      ctx,
+      master,
+      bar.bass,
+      t,
+      MUSIC_EIGHTH * MUSIC_STEPS_PER_BAR * 0.95,
+      "sine",
+      0.85
+    );
+  }
+  // Bouncy arpeggio note, with a light swing on the off-beats.
+  const swing = eighth % 2 === 1 ? MUSIC_EIGHTH * 0.12 : 0;
+  playMusicTone(
+    ctx,
+    master,
+    bar.notes[MUSIC_ARP[eighth]],
+    t + swing,
+    MUSIC_EIGHTH * 0.8,
+    "triangle",
+    0.5
+  );
+  music.step = (music.step + 1) % (MUSIC_BARS.length * MUSIC_STEPS_PER_BAR);
+  music.nextTime += MUSIC_EIGHTH;
 }
 
 /** @returns {boolean} */

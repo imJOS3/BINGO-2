@@ -4,6 +4,14 @@ import { route } from "preact-router";
 import Login from "./options/Login";
 import Register from "./options/Register";
 import useAuthStore from "../../../store/authStore";
+import useSoundStore from "../../../store/soundStore";
+import { playSound, unlockAudio } from "../../utils/sound";
+
+/** Plays a UI cue on a real click (which also unlocks audio). */
+const playCue = (name) => {
+  unlockAudio();
+  playSound(name, { muted: useSoundStore.getState().sfxMuted });
+};
 
 const panelMotion = {
   initial: { opacity: 0, y: 18 },
@@ -26,6 +34,7 @@ export default function FloatWindow() {
       return;
     }
 
+    playCue("enter");
     setLoading(true);
     setError(null);
 
@@ -116,14 +125,20 @@ export default function FloatWindow() {
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setView("login")}
+                      onClick={() => {
+                        playCue("mark");
+                        setView("login");
+                      }}
                       className="rounded-xl bg-[var(--bingo-felt)] px-3 py-3 text-sm font-bold text-white shadow-[2px_2px_0_#062820] transition hover:brightness-110"
                     >
                       Iniciar sesión
                     </button>
                     <button
                       type="button"
-                      onClick={() => setView("register")}
+                      onClick={() => {
+                        playCue("mark");
+                        setView("register");
+                      }}
                       className="rounded-xl border-2 border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/15 px-3 py-3 text-sm font-bold text-[var(--bingo-felt)] transition hover:bg-[var(--bingo-amber)]/30"
                     >
                       Crear cuenta

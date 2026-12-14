@@ -161,6 +161,7 @@ export default function Playing({ id }) {
       if (String(payload.gameId) !== String(gameId)) return;
       if (payload.game) setSelectedGame(payload.game);
       setRafflePayload(payload);
+      playUnlessMuted("gameOver");
       seatIfPromoted(payload);
     });
 
