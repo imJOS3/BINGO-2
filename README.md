@@ -13,6 +13,7 @@ every bingo claim, so nobody can cheat from the client. No real money involved.
 
 **[Play the live demo](https://bingo-2-ten.vercel.app)** ·
 [API docs (Swagger)](https://bingo-backend-shwj.onrender.com/api/docs) ·
+[Live stats](https://bingo-backend-shwj.onrender.com/api/stats) ·
 [Documentación en español](docs/README.es.md)
 
 > The backend runs on Render's free plan and sleeps when idle. The first visit can take up to
@@ -66,10 +67,10 @@ flowchart LR
   SVC --> DB
 ```
 
-- **One process** serves REST and WebSockets. It boots even if MySQL is down, retries the
+- **One process** serves REST and WebSockets. It boots even if the database is down, retries the
   connection in the background, and resumes ball callers and round timers of tables in progress.
-- **Timers and presence are in memory**; MySQL stores users, tables, cards, marks and called balls
-  (unique per table).
+- **Timers and presence are in memory**; the database stores users, tables, cards, marks and
+  called balls (unique per table).
 - The client mirrors the server's win check only to show hints; a parity test keeps both in sync.
 
 ## Tech stack
@@ -85,7 +86,8 @@ flowchart LR
 
 ## Run it locally
 
-You need **Node.js 22** and a **MySQL** database.
+You need **Node.js 22** and a **MySQL-compatible** database: a local MySQL or a free
+[TiDB Cloud](https://tidbcloud.com) cluster.
 
 ```bash
 git clone https://github.com/imJOS3/BINGO-2.git && cd BINGO-2
@@ -127,8 +129,22 @@ always comes from the token. Full reference in [Swagger](https://bingo-backend-s
 | `GET /health`                   | Liveness, no database query                 |
 | `GET /stats`                    | Anonymous aggregate counts, cached for 60 s |
 
+## Deployment
+
+| Piece    | Where                             | Settings                                                                                                      |
+| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Web      | Vercel, root `bingo-frontend`     | Node 24, env `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`                                                          |
+| API      | Render, root `bingo-backend`      | Build `npm ci --include=dev && npm run build`, start `npm start`, env `DB_*`, `JWT_SECRET`, `ALLOWED_ORIGINS` |
+| Database | TiDB Cloud, same region as Render | Port 4000, TLS (`DB_SSL=true`), only Render's outbound IPs allowed                                            |
+
+Step-by-step notes (Spanish) are in [docs/README.es.md](docs/README.es.md#despliegue).
+
 ## Roadmap
 
+- [x] Server-side auth on every write and socket, rate limits and input validation
+- [x] Automated tests, CI and incremental TypeScript in the backend
+- [x] Sounds, public stats and cookieless analytics
+- [x] Database moved from Aiven (free MySQL retired) to TiDB Cloud, data included
 - [ ] Play against bots (2–4 server-side players) to try the game alone
 - [ ] Player profiles and ranking
 - [ ] Per-round history table for exact public stats
