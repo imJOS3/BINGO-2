@@ -7,7 +7,8 @@ Guidance for coding agents (and humans) working in this repository.
 Bingonline is a real-time multiplayer bingo game (no real money). Players join a table
 (room), get a 5×5 card, balls are drawn by the server every 5 s, and the server validates
 every bingo claim. If nobody wins before the round clock ends, a consolation raffle picks
-a winner. The Spanish `docs/README.es.md` / `README.md` is the source of truth for game rules.
+a winner. The Spanish `docs/README.es.md` is the source of truth for game rules; the root `README.md` is
+the English portfolio overview.
 
 ```
 bingo-backend/    Node.js (ESM) + Express 4 + Socket.IO 4 + Sequelize 6 + MySQL — deployed on Render

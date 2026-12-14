@@ -36,6 +36,7 @@ import {
   BingoControllerCalledNumber,
   getCalledNumbersByGame,
 } from "../controller/bingoControllerCalledNumber.js";
+import { getStats } from "../controller/statsController.js";
 
 const router = express.Router();
 
@@ -46,6 +47,7 @@ router.post("/auth/guest", validateBody(schemas.guest), GuestAuth);
 router.post("/auth/google", validateBody(schemas.google), GoogleAuth);
 
 // Lecturas públicas / con auth opcional
+router.get("/stats", getStats);
 router.get("/game", getAllGames);
 router.get("/game/search", searchGames);
 router.get("/game/:id", optionalAuth, getGameById);
