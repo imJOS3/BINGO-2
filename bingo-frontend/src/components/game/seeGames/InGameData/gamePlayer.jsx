@@ -52,6 +52,8 @@ export default function GamePlayers({ onClose, docked = false }) {
 
       {loading ? (
         <p className="mt-4 text-sm text-bingo-ink/65">Cargando...</p>
+      ) : rows.length === 0 ? (
+        <p className="mt-4 text-sm text-bingo-ink/65">Todavía no hay nadie sentado en la mesa.</p>
       ) : (
         <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
           {rows.map((row) => {

@@ -101,8 +101,18 @@ export default function TableGames() {
           <p className="text-sm text-white/70">Cargando mesas...</p>
         </div>
       )}
-      {error && (
-        <p className="py-12 text-center text-[var(--bingo-amber)]">Error al cargar las partidas</p>
+      {error && !loading && (
+        <div className="flex flex-col items-center gap-3 py-12 text-center" role="alert">
+          <p className="text-[var(--bingo-amber)]">No pudimos cargar las mesas.</p>
+          <p className="text-sm text-white/65">Revisa tu conexión e inténtalo otra vez.</p>
+          <button
+            type="button"
+            onClick={() => fetchGames()}
+            className="rounded-xl bg-[var(--bingo-amber)] px-4 py-2 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
+          >
+            Reintentar
+          </button>
+        </div>
       )}
 
       {!loading && !error && liveGames.length === 0 && (
