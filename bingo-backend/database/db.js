@@ -51,7 +51,7 @@ const createMysql = async () => {
         ? {
             ssl: {
               require: true,
-              // Aiven free: suficiente para conectar. Con CA local podrías poner true.
+              // Encrypted without verifying the CA; hosted MySQL (TiDB Cloud) only needs TLS.
               rejectUnauthorized: false,
               servername: dbHost,
             },

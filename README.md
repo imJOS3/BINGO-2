@@ -56,7 +56,7 @@ flowchart LR
     WS["Socket.IO<br/>rooms per table"]
     SVC["Game services<br/>ballCaller · roundTimer<br/>presence · playerRoster"]
   end
-  DB[("MySQL<br/>(Aiven, SSL)")]
+  DB[("MySQL-compatible<br/>(TiDB Cloud, TLS)")]
 
   UI -- "HTTPS + JWT" --> REST
   UI <-- "WebSocket + JWT" --> WS
@@ -78,7 +78,7 @@ flowchart LR
 | -------- | ----------------------------------------------------------------------------- |
 | Frontend | Preact 10, Vite 5, Tailwind CSS 3, Zustand, framer-motion, socket.io-client   |
 | Backend  | Node.js 22, Express 4, Socket.IO 4, Sequelize 6, TypeScript (incremental)     |
-| Data     | MySQL 8 (Aiven), SQLite in-memory for tests                                   |
+| Data     | MySQL-compatible TiDB Cloud, SQLite in-memory for tests                       |
 | Security | JWT, bcrypt, Google Identity Services, helmet, express-rate-limit, zod        |
 | Quality  | Vitest, Supertest, ESLint 9 (flat), Prettier, GitHub Actions                  |
 | Hosting  | Vercel (web + Web Analytics), Render (API), cron-job.org (optional keep-warm) |

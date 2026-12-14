@@ -164,7 +164,7 @@ Seguridad: `helmet`, límite de peticiones por IP (más estricto en login/regist
 
 ## Base de datos
 
-MySQL (local o Aiven). Esquema canónico: `bingo-backend/database/schema.sql`.
+MySQL local o [TiDB Cloud](https://tidbcloud.com) (compatible con MySQL, plan gratis). Esquema canónico: `bingo-backend/database/schema.sql`.
 
 ```mermaid
 erDiagram
@@ -188,7 +188,9 @@ erDiagram
 | `bingo_cards`    | Un cartón por usuario y mesa. `numbers` JSON 5×5, `marked_numbers` JSON.                                                                  |
 | `called_numbers` | Bolas 1–75, **únicas** por mesa (`game_id` + `number_called`).                                                                            |
 
-Aiven: SSL (`DB_SSL=true`). Filtro de IP en **Service settings → Cloud and network**. `0.0.0.0/0` vale para Render.
+TiDB Cloud: cluster en la misma región que Render (Oregon → `us-west-2`), puerto `4000`, `DB_SSL=true` y `DB_USER` **con su prefijo** (`xxxx.root`). En **Networking** autoriza las IPs de salida de Render (Render → servicio → **Connect → Outbound**).
+
+Para copiar datos entre dos bases MySQL (así se migró desde Aiven): `node database/copyDatabase.js` en `bingo-backend` (pide las dos URIs por consola y no las guarda).
 
 `DB_SYNC_ALTER=true` solo cuando cambies modelos a propósito.
 
@@ -350,7 +352,7 @@ No subas archivos `.env`.
 | Variable                                              | Uso                                                                                          |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `DB_NAME` `DB_USER` `DB_PASSWORD` `DB_HOST` `DB_PORT` | MySQL                                                                                        |
-| `DB_SSL` / `DB_SSL_MODE`                              | `true` o `REQUIRED` en Aiven                                                                 |
+| `DB_SSL` / `DB_SSL_MODE`                              | `true` o `REQUIRED` en TiDB Cloud                                                            |
 | `JWT_SECRET`                                          | Firma de tokens                                                                              |
 | `GOOGLE_CLIENT_ID`                                    | Mismo ID que el front                                                                        |
 | `ALLOWED_ORIGINS`                                     | Orígenes CORS separados por comas, sin barra final (p. ej. `https://bingo-2-ten.vercel.app`) |

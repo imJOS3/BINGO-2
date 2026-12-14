@@ -4,7 +4,7 @@
  *
  * Requiere .env con:
  * DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
- * (opcional) DB_SSL=true  → necesario en Aiven y la mayoría de nubes
+ * (opcional) DB_SSL=true  → necesario en TiDB Cloud y la mayoría de nubes
  */
 import db from "./db.js";
 import "../model/Users.js";

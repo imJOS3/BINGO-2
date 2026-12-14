@@ -43,7 +43,7 @@ const start = async () => {
   } catch (error) {
     console.error("Error al iniciar la base de datos:", error.message);
     console.error(
-      "HTTP y Socket.IO siguen activos. Revisa Aiven (servicio encendido, host/puerto actuales) o usa MySQL local."
+      "HTTP y Socket.IO siguen activos. Revisa la base de datos (servicio encendido, host/puerto/usuario actuales) o usa MySQL local."
     );
     retryDatabaseInBackground();
   }
