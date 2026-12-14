@@ -19,9 +19,7 @@ every bingo claim, so nobody can cheat from the client. No real money involved.
 > The backend runs on Render's free plan and sleeps when idle. The first visit can take up to
 > ~1 minute; the app shows a wake-up screen and retries on its own.
 
-<!-- Uncomment once docs/media/gameplay.gif exists (see docs/media/README.md).
-![Gameplay](docs/media/gameplay.gif)
--->
+![A round in progress: balls drop on the right and the player marks the card](docs/media/gameplay.gif)
 
 ## Features
 
@@ -37,13 +35,24 @@ every bingo claim, so nobody can cheat from the client. No real money involved.
 - **Sound effects** (Web Audio, no assets) with a persistent mute toggle.
 - **Mobile-first UI** with a cold-start "waking up the server" screen.
 
-<!-- Uncomment once the captures listed in docs/media/README.md exist.
 ## Screenshots
 
-| Lobby                          | Waiting room                                 | Winner                           |
-| ------------------------------ | -------------------------------------------- | -------------------------------- |
-| ![Lobby](docs/media/lobby.png) | ![Waiting room](docs/media/waiting-room.png) | ![Winner](docs/media/winner.png) |
--->
+| Home                                        | Table list                                   | Game                                                 |
+| ------------------------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| ![Home: guest sign-in](docs/media/home.png) | ![Live tables to join](docs/media/lobby.png) | ![Card, clock and called balls](docs/media/game.png) |
+
+| Bingo validated by the server           | Consolation raffle when time runs out                        |
+| --------------------------------------- | ------------------------------------------------------------ |
+| ![Winner screen](docs/media/winner.png) | ![Roulette weighted by valid marks](docs/media/roulette.png) |
+
+**On mobile**
+
+<p>
+  <img src="docs/media/mobile-waiting-room.png" alt="Waiting room on mobile" width="190">
+  <img src="docs/media/mobile-game.png" alt="Game on mobile" width="190">
+  <img src="docs/media/mobile-roulette.png" alt="Consolation roulette on mobile" width="190">
+  <img src="docs/media/mobile-winner.png" alt="Winner on mobile" width="190">
+</p>
 
 ## Architecture
 
