@@ -1,33 +1,53 @@
 import jwt from "jsonwebtoken";
 
-export const verifyToken = (req, res, next) => {
-  const token = req.headers["authorization"]?.split(" ")[1];
-
-  if (!token) {
-    return res.status(403).json({ message: "No token provided" });
-  }
-
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) return res.status(401).json({ message: "Unauthorized" });
-    req.userId = decoded.id;
-    req.nickname = decoded.nickname;
-    next();
-  });
+const bearerToken = (req) => {
+  const header = req.headers.authorization || "";
+  const [scheme, token] = header.split(" ");
+  return scheme === "Bearer" && token ? token : null;
 };
 
-/** Usa el JWT si viene; si no, deja pasar (compatibilidad con frontend actual). */
-export const optionalAuth = (req, res, next) => {
-  const token = req.headers["authorization"]?.split(" ")[1];
-
-  if (!token) {
-    return next();
+/** Decodes a JWT; returns `{ id, nickname, ... }` or null if missing/invalid/expired. */
+export const decodeToken = (token) => {
+  if (!token || !process.env.JWT_SECRET) return null;
+  try {
+    return jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return null;
   }
+};
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (!err && decoded) {
-      req.userId = decoded.id;
-      req.nickname = decoded.nickname;
-    }
-    next();
-  });
+const attachUser = (req, payload) => {
+  req.userId = Number(payload.id);
+  req.nickname = payload.nickname;
+};
+
+/**
+ * Requires a valid JWT. The acting user always comes from the token, never
+ * from `user_id` / `creator_id` in the request.
+ */
+export const requireAuth = (req, res, next) => {
+  const payload = decodeToken(bearerToken(req));
+  if (!payload?.id) {
+    return res.status(401).json({ code: "UNAUTHORIZED", message: "Inicia sesión para continuar" });
+  }
+  attachUser(req, payload);
+  next();
+};
+
+/** Same as requireAuth, but `:param` in the URL must be the caller's own id. */
+export const requireSelf =
+  (param = "user_id") =>
+  (req, res, next) =>
+    requireAuth(req, res, () => {
+      if (Number(req.params[param]) !== req.userId) {
+        return res.status(403).json({ code: "FORBIDDEN", message: "No tienes permiso para eso" });
+      }
+      next();
+    });
+
+/** Uses the JWT when present (e.g. to show the host their join_key); never required. */
+export const optionalAuth = (req, _res, next) => {
+  const payload = decodeToken(bearerToken(req));
+  if (payload?.id) attachUser(req, payload);
+  next();
 };

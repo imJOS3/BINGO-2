@@ -7,7 +7,7 @@ import { generateBingoCard } from "../utils/bingoCard/CardGenerator.js";
 
 export const createBingoCard = async (req, res) => {
   const game_id = req.body.game_id;
-  const user_id = req.userId || req.body.user_id;
+  const user_id = req.userId;
 
   try {
     if (!user_id || !game_id) {
@@ -83,7 +83,7 @@ export const getBingoCardsByUserAndGame = async (req, res) => {
  */
 export const getGameCards = async (req, res) => {
   const { game_id } = req.params;
-  const viewer_id = req.userId || req.query.user_id;
+  const viewer_id = req.userId;
 
   try {
     const game = await games.findByPk(game_id);
@@ -168,6 +168,9 @@ export const updateBingoCardById = async (req, res) => {
     if (!card) {
       return res.status(404).json({ message: "Bingo card not found" });
     }
+    if (Number(card.user_id) !== req.userId) {
+      return res.status(403).json({ code: "FORBIDDEN", message: "No tienes permiso para eso" });
+    }
 
     const check = await canRegenerateCard(card);
     if (!check.ok) {
@@ -217,6 +220,9 @@ export const deleteBingoCardById = async (req, res) => {
     const card = await BingoCards.findByPk(id);
     if (!card) {
       return res.status(404).json({ message: "Bingo card not found" });
+    }
+    if (Number(card.user_id) !== req.userId) {
+      return res.status(403).json({ code: "FORBIDDEN", message: "No tienes permiso para eso" });
     }
 
     const game = await games.findByPk(card.game_id);

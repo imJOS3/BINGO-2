@@ -5,6 +5,17 @@ import { callNextNumber } from "../services/ballCaller.js";
 export const BingoControllerCalledNumber = async (req, res) => {
   try {
     const gameId = req.params.game_id;
+    const game = await games.findByPk(gameId);
+    if (!game) {
+      return res.status(404).json({ message: "Game not found" });
+    }
+    // Balls are drawn by the server; only the host may force the next one.
+    if (Number(game.creator_id) !== req.userId) {
+      return res
+        .status(403)
+        .json({ code: "FORBIDDEN", message: "Solo el anfitrión puede cantar bolas" });
+    }
+
     const result = await callNextNumber(gameId);
 
     if (result.notFound) {

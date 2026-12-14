@@ -11,7 +11,7 @@ const sameId = (a, b) => Number(a) === Number(b);
 
 export const joinGame = async (req, res) => {
   const { game_id } = req.params;
-  const user_id = req.userId || req.body.user_id;
+  const user_id = req.userId;
 
   try {
     if (!game_id || !user_id) {
@@ -108,7 +108,7 @@ export const joinGame = async (req, res) => {
 
 export const leaveGame = async (req, res) => {
   const { game_id } = req.params;
-  const user_id = req.userId || req.body.user_id;
+  const user_id = req.userId;
 
   try {
     if (!game_id || !user_id) {
@@ -119,12 +119,10 @@ export const leaveGame = async (req, res) => {
     if (!result.ok) {
       return res.status(result.status).json({ message: result.message });
     }
-    res
-      .status(200)
-      .json({
-        message: "Has salido de la partida exitosamente",
-        game: toClientGame(result.game, { viewerId: user_id }),
-      });
+    res.status(200).json({
+      message: "Has salido de la partida exitosamente",
+      game: toClientGame(result.game, { viewerId: user_id }),
+    });
   } catch (error) {
     res.status(500).json({ message: "Algo salió mal. Inténtalo de nuevo." });
   }

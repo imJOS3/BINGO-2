@@ -90,7 +90,7 @@ const resolveModeAndPattern = (game_mode_id, win_pattern, fallbackMode, fallback
 export const createGame = async (req, res) => {
   const { game_name, game_time, game_status, game_mode_id, is_public, join_key, win_pattern } =
     req.body;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
 
   try {
     if (!game_name) {
@@ -221,7 +221,7 @@ export const getGameById = async (req, res) => {
     if (!game) {
       return res.status(404).json({ message: "Game not found" });
     }
-    res.status(200).json(toClientGame(game, { viewerId: req.userId || req.query.user_id }));
+    res.status(200).json(toClientGame(game, { viewerId: req.userId }));
   } catch (error) {
     res.status(500).json({ message: "Algo salió mal. Inténtalo de nuevo." });
   }
@@ -273,7 +273,7 @@ export const searchGames = async (req, res) => {
 export const updateGame = async (req, res) => {
   const { id } = req.params;
   const { game_name, game_time, game_mode_id, is_public, join_key, win_pattern } = req.body;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
 
   try {
     const game = await games.findByPk(id);
@@ -355,7 +355,7 @@ export const updateGame = async (req, res) => {
 
 export const startGame = async (req, res) => {
   const { id } = req.params;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
 
   try {
     const game = await games.findByPk(id);
@@ -410,7 +410,7 @@ export const startGame = async (req, res) => {
 
 export const finalizeGame = async (req, res) => {
   const { id } = req.params;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
 
   try {
     const game = await games.findByPk(id);
@@ -438,7 +438,7 @@ export const finalizeGame = async (req, res) => {
 
 export const activateGame = async (req, res) => {
   const { id } = req.params;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
 
   try {
     const game = await games.findByPk(id);
@@ -474,7 +474,7 @@ export const activateGame = async (req, res) => {
 
 export const restartGame = async (req, res) => {
   const { id } = req.params;
-  const creator_id = req.userId || req.body.creator_id;
+  const creator_id = req.userId;
   const { game_mode_id, win_pattern, keep_called_numbers = false } = req.body;
 
   try {
@@ -571,7 +571,7 @@ export const restartGame = async (req, res) => {
 
 export const claimWin = async (req, res) => {
   const { id } = req.params;
-  const user_id = req.userId || req.body.user_id;
+  const user_id = req.userId;
   const { nickname } = req.body;
 
   try {
