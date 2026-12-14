@@ -122,6 +122,18 @@ function scheduleTone(ctx, tone, destination) {
   osc.stop(end + 0.02);
 }
 
+/** Schedules an arbitrary set of tones. Never throws. */
+function emit(tones, ctx = getContext()) {
+  try {
+    if (!ctx || ctx.state === "closed") return false;
+    if (ctx.state === "suspended") void ctx.resume();
+    tones.forEach((tone) => scheduleTone(ctx, tone));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Plays one of the named sound effects unless muted. Never throws.
  * @param {keyof typeof SOUNDS} name
@@ -132,15 +144,34 @@ export function playSound(name, options = {}) {
   const muted = options.muted ?? readSfxMuted();
   const tones = SOUNDS[name];
   if (muted || !tones) return false;
-  try {
-    const ctx = options.ctx ?? getContext();
-    if (!ctx || ctx.state === "closed") return false;
-    if (ctx.state === "suspended") void ctx.resume();
-    tones.forEach((tone) => scheduleTone(ctx, tone));
-    return true;
-  } catch {
-    return false;
-  }
+  return emit(tones, options.ctx ?? getContext());
+}
+
+/**
+ * Plays a countdown tick whose pitch and punch rise as the clock nears zero.
+ * Use it once per second over the final seconds of the round.
+ * @param {number} secondsLeft
+ * @param {{ muted?: boolean, ctx?: AudioContext | null }} [options]
+ * @returns {boolean}
+ */
+export function playCountdownTick(secondsLeft, options = {}) {
+  const muted = options.muted ?? readSfxMuted();
+  if (muted) return false;
+  const n = Math.max(1, Math.min(10, secondsLeft));
+  const freq = 440 + (10 - n) * 60; // ~440 Hz at 10s → ~1000 Hz at 1s
+  const strong = secondsLeft <= 3;
+  return emit(
+    [
+      {
+        freq,
+        at: 0,
+        duration: strong ? 0.15 : 0.08,
+        type: strong ? "square" : "triangle",
+        gain: strong ? 0.17 : 0.11,
+      },
+    ],
+    options.ctx ?? getContext()
+  );
 }
 
 // --- Background music ---------------------------------------------------------
@@ -159,8 +190,13 @@ const MUSIC_EIGHTH = 0.3; // seconds per eighth note (~100 BPM)
 const MUSIC_STEPS_PER_BAR = MUSIC_ARP.length;
 const MUSIC_GAIN = 0.06;
 
-/** @type {{ timer: ReturnType<typeof setInterval> | null, master: GainNode | null, nextTime: number, step: number }} */
-const music = { timer: null, master: null, nextTime: 0, step: 0 };
+// Tense variant for the final seconds: a faster, driving pulse that climbs.
+const MUSIC_INTENSE_BASS = 110.0; // A2 pulse
+const MUSIC_INTENSE_NOTES = [440.0, 523.25, 587.33, 659.25]; // A4 C5 D5 E5 (urgent)
+const MUSIC_INTENSE_EIGHTH = 0.16;
+
+/** @type {{ timer: ReturnType<typeof setInterval> | null, master: GainNode | null, nextTime: number, step: number, intense: boolean }} */
+const music = { timer: null, master: null, nextTime: 0, step: 0, intense: false };
 
 function playMusicTone(ctx, master, freq, start, duration, type, peak) {
   const end = start + duration;
@@ -177,9 +213,19 @@ function playMusicTone(ctx, master, freq, start, duration, type, peak) {
 }
 
 function scheduleMusicNote(ctx, master) {
+  const t = music.nextTime;
+  if (music.intense) {
+    // Driving pulse: a short bass hit plus a climbing note every eighth.
+    playMusicTone(ctx, master, MUSIC_INTENSE_BASS, t, MUSIC_INTENSE_EIGHTH * 0.7, "sine", 0.9);
+    const note = MUSIC_INTENSE_NOTES[music.step % MUSIC_INTENSE_NOTES.length];
+    playMusicTone(ctx, master, note, t, MUSIC_INTENSE_EIGHTH * 0.75, "sawtooth", 0.4);
+    music.step = (music.step + 1) % MUSIC_INTENSE_NOTES.length;
+    music.nextTime += MUSIC_INTENSE_EIGHTH;
+    return;
+  }
+
   const bar = MUSIC_BARS[Math.floor(music.step / MUSIC_STEPS_PER_BAR) % MUSIC_BARS.length];
   const eighth = music.step % MUSIC_STEPS_PER_BAR;
-  const t = music.nextTime;
   // Warm bass note held for the whole bar.
   if (eighth === 0) {
     playMusicTone(
@@ -207,6 +253,19 @@ function scheduleMusicNote(ctx, master) {
   music.nextTime += MUSIC_EIGHTH;
 }
 
+/**
+ * Switches the running background music between the calm loop and the tense
+ * final-seconds variant. No-op when music is not playing. Never throws.
+ * @param {boolean} on
+ */
+export function setMusicIntense(on) {
+  const next = !!on;
+  if (music.intense === next) return;
+  music.intense = next;
+  // Realign the step counter so the new pattern starts cleanly.
+  if (music.timer) music.step = 0;
+}
+
 /** @returns {boolean} */
 export function isMusicPlaying() {
   return music.timer != null;
@@ -232,6 +291,7 @@ export function startMusic(options = {}) {
     master.connect(ctx.destination);
     music.master = master;
     music.step = 0;
+    music.intense = false;
     music.nextTime = ctx.currentTime + 0.1;
 
     const pump = () => {
@@ -257,6 +317,7 @@ export function stopMusic() {
     clearInterval(music.timer);
     music.timer = null;
   }
+  music.intense = false;
   const master = music.master;
   music.master = null;
   if (!master) return;

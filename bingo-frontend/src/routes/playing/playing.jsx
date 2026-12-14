@@ -1,4 +1,4 @@
-import { useState, useEffect } from "preact/hooks";
+import { useState, useEffect, useRef } from "preact/hooks";
 import { connectSocket } from "../../utils/socket";
 import { route } from "preact-router";
 import { motion } from "framer-motion";
@@ -32,7 +32,15 @@ import SpectatorQueue from "../../components/game/scenery/cardBingo/SpectatorQue
 import ConsolationRoulette from "../../components/game/scenery/cardBingo/ConsolationRoulette";
 import JoinKeyGate from "../../components/game/searchGame/JoinKeyGate";
 import useSoundStore from "../../../store/soundStore";
-import { playSound, startMusic, stopMusic, unlockAudio } from "../../utils/sound";
+import {
+  playCountdownTick,
+  playSound,
+  setMusicIntense,
+  startMusic,
+  stopMusic,
+  unlockAudio,
+} from "../../utils/sound";
+import { getRemainingSeconds } from "../../components/game/scenery/chronometer/chronometer";
 
 export default function Playing({ id }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -91,6 +99,43 @@ export default function Playing({ id }) {
   }, [audioReady, musicMuted]);
 
   useEffect(() => () => stopMusic(), []);
+
+  // Final-10-seconds tension: a rising per-second tick and a faster music loop.
+  const lastTickRef = useRef(null);
+  useEffect(() => {
+    const active = selectedGame?.game_status === "in_progress" && !winner && !rafflePayload;
+    if (!active) {
+      setMusicIntense(false);
+      lastTickRef.current = null;
+      return;
+    }
+    const tick = () => {
+      const remaining = getRemainingSeconds(selectedGame);
+      if (remaining > 0 && remaining <= 10) {
+        setMusicIntense(true);
+        if (lastTickRef.current !== remaining) {
+          lastTickRef.current = remaining;
+          playCountdownTick(remaining, { muted: useSoundStore.getState().sfxMuted });
+        }
+      } else {
+        setMusicIntense(false);
+        lastTickRef.current = null;
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 500);
+    return () => {
+      clearInterval(interval);
+      setMusicIntense(false);
+    };
+  }, [
+    selectedGame?.game_status,
+    selectedGame?.started_at,
+    selectedGame?.game_time,
+    selectedGame?.id,
+    winner,
+    rafflePayload,
+  ]);
 
   useEffect(() => {
     if (gameId) {

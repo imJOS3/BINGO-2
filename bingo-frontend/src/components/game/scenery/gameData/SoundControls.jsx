@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import useSoundStore from "../../../../../store/soundStore";
 import { MusicIcon, SoundIcon } from "./icons";
 
+const PANEL_W = 224; // px — matches the fixed panel width below.
+
 /**
  * Button that opens a small popover with two independent switches:
  * background music and sound effects. Each preference is persisted.
+ *
+ * The panel is positioned with `fixed` coordinates anchored to the trigger so
+ * it is never clipped by an ancestor's `overflow` (the sidebar scrolls and the
+ * table stage hides overflow).
  *
  * @param {{ variant?: "full" | "compact" }} props
  */
@@ -14,25 +20,42 @@ export default function SoundControls({ variant = "full" }) {
   const toggleMusic = useSoundStore((s) => s.toggleMusic);
   const toggleSfx = useSoundStore((s) => s.toggleSfx);
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState({ left: 0, bottom: 0 });
   const ref = useRef(null);
+  const triggerRef = useRef(null);
 
   const allMuted = musicMuted && sfxMuted;
 
   useEffect(() => {
     if (!open) return;
+
+    const reposition = () => {
+      const el = triggerRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const desiredLeft = variant === "compact" ? r.right - PANEL_W : r.left;
+      const left = Math.max(8, Math.min(desiredLeft, window.innerWidth - PANEL_W - 8));
+      setPos({ left, bottom: Math.max(8, window.innerHeight - r.top + 8) });
+    };
     const onDown = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
     const onKey = (e) => {
       if (e.key === "Escape") setOpen(false);
     };
+
+    reposition();
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, variant]);
 
   const Switch = ({ label, Icon, muted, onToggle }) => (
     <button
@@ -60,9 +83,10 @@ export default function SoundControls({ variant = "full" }) {
   );
 
   return (
-    <div ref={ref} className={`relative ${variant === "full" ? "w-full" : ""}`}>
+    <div ref={ref} className={variant === "full" ? "w-full" : ""}>
       {variant === "full" ? (
         <button
+          ref={triggerRef}
           type="button"
           title="Música y efectos de sonido"
           aria-haspopup="true"
@@ -78,6 +102,7 @@ export default function SoundControls({ variant = "full" }) {
         </button>
       ) : (
         <button
+          ref={triggerRef}
           type="button"
           title="Música y efectos de sonido"
           aria-label="Música y efectos de sonido"
@@ -92,9 +117,14 @@ export default function SoundControls({ variant = "full" }) {
 
       {open && (
         <div
-          className={`absolute z-[120] w-52 rounded-2xl border border-white/15 bg-[#0d1b26] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.45)] ${
-            variant === "full" ? "bottom-full left-0 mb-2" : "bottom-full right-0 mb-2"
-          }`}
+          role="menu"
+          style={{
+            position: "fixed",
+            left: `${pos.left}px`,
+            bottom: `${pos.bottom}px`,
+            width: `${PANEL_W}px`,
+          }}
+          className="z-[200] rounded-2xl border border-white/15 bg-[#0d1b26] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
         >
           <p className="px-2.5 pb-1 pt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/45">
             Sonido

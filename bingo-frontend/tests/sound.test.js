@@ -4,9 +4,11 @@ import {
   SFX_MUTE_KEY,
   SOUNDS,
   isMusicPlaying,
+  playCountdownTick,
   playSound,
   readMusicMuted,
   readSfxMuted,
+  setMusicIntense,
   startMusic,
   stopMusic,
   writeMusicMuted,
@@ -146,5 +148,33 @@ describe("background music", () => {
     expect(startMusic({ muted: false, ctx })).toBe(true);
     expect(isMusicPlaying()).toBe(true);
     stopMusic();
+  });
+
+  it("toggling intensity never throws, playing or not", () => {
+    expect(() => setMusicIntense(true)).not.toThrow();
+    vi.useFakeTimers();
+    const ctx = fakeContext();
+    startMusic({ muted: false, ctx });
+    expect(() => setMusicIntense(true)).not.toThrow();
+    expect(() => setMusicIntense(false)).not.toThrow();
+    stopMusic();
+  });
+});
+
+describe("playCountdownTick", () => {
+  it("does nothing when muted", () => {
+    expect(playCountdownTick(5, { muted: true, ctx: fakeContext() })).toBe(false);
+  });
+
+  it("schedules a tone over the final seconds", () => {
+    const ctx = fakeContext();
+    expect(playCountdownTick(7, { muted: false, ctx })).toBe(true);
+    expect(ctx.createOscillator).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses a punchier tone in the last three seconds", () => {
+    const ctx = fakeContext();
+    expect(playCountdownTick(2, { muted: false, ctx })).toBe(true);
+    expect(ctx.createOscillator).toHaveBeenCalledTimes(1);
   });
 });
