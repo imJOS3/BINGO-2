@@ -8,14 +8,16 @@ export default function Register({ setShowLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [success, setSuccess] = useState(null);
+  const [formError, setFormError] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSuccess(null);
+    setFormError(null);
 
     if (!username || !email || !password) {
       setSuccess(null);
-      setError("Por favor, completa todos los campos.");
+      setFormError("Por favor, completa todos los campos.");
       return;
     }
 
@@ -38,7 +40,9 @@ export default function Register({ setShowLogin }) {
         className="bg-white/70 backdrop-blur-md p-8 rounded-lg shadow-md w-full sm:w-96"
       >
         <h1 className="text-2xl font-semibold mb-6 text-center text-gray-800">Crear una Cuenta</h1>
-        {error && <p className="mb-4 text-red-500 text-center">{error}</p>}
+        {(formError || error) && (
+          <p className="mb-4 text-red-500 text-center">{formError || error}</p>
+        )}
         {success && <p className="mb-4 text-green-500 text-center">{success}</p>}
         <div className="mb-4">
           <input
