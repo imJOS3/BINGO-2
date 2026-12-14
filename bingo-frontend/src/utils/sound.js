@@ -1,48 +1,118 @@
 // Game audio synthesized with the Web Audio API (no audio files to download).
+// Sounds aim for a warm, casual-game feel rather than plain beeps: soft
+// "pops" and clicks use filtered noise, musical cues layer slightly detuned
+// voices through a low-pass filter, and notes glide instead of snapping.
+//
 // Two independent channels, each with its own mute preference persisted in
 // localStorage so they survive reloads:
-//   - sfx:   short sound effects (ball drawn, number marked, bingo, winner)
+//   - sfx:   short sound effects (ball drawn, number marked, bingo, winner…)
 //   - music: a gentle looping background track
 
 export const SFX_MUTE_KEY = "bingo.sfxMuted";
 export const MUSIC_MUTE_KEY = "bingo.musicMuted";
 
-/** @typedef {{ freq: number, at: number, duration: number, type?: OscillatorType, gain?: number }} Tone */
+/**
+ * A voice is one layer of a sound. `kind: "tone"` (default) is an oscillator;
+ * `kind: "noise"` is a short filtered noise burst for pops/clicks.
+ * @typedef {{
+ *   kind?: "tone" | "noise",
+ *   at?: number, start?: number, duration: number, gain?: number, attack?: number,
+ *   freq?: number, freqEnd?: number, type?: OscillatorType, detune?: number, lowpass?: number,
+ *   q?: number
+ * }} Voice
+ */
 
-/** @type {Record<string, Tone[]>} */
+/** @type {Record<string, Voice[]>} */
 export const SOUNDS = {
-  // Bright bell "ding" when a new ball is drawn — like a bingo cage chime.
+  // Soft "pop" when a new ball is drawn — a quick click plus a dropping boop.
   ball: [
-    { freq: 1046.5, at: 0, duration: 0.22, type: "sine", gain: 0.22 }, // C6 body
-    { freq: 1568.0, at: 0.015, duration: 0.16, type: "sine", gain: 0.1 }, // G6 shimmer
-    { freq: 2093.0, at: 0.015, duration: 0.1, type: "sine", gain: 0.05 }, // C7 sparkle
+    { kind: "noise", at: 0, duration: 0.03, gain: 0.07, freq: 1900, q: 1.2 },
+    { freq: 760, freqEnd: 420, at: 0, duration: 0.16, type: "sine", gain: 0.22, lowpass: 1900 },
+    { freq: 1140, freqEnd: 760, at: 0, duration: 0.1, type: "triangle", gain: 0.06, lowpass: 2400 },
   ],
-  // Light "tick" when the player marks a number on their card.
-  mark: [{ freq: 740, at: 0, duration: 0.07, type: "sine", gain: 0.13 }],
-  // Confident rising cue when entering the site / joining a table.
+  // Light wooden "tick" when the player marks a number.
+  mark: [
+    { kind: "noise", at: 0, duration: 0.02, gain: 0.05, freq: 2600, q: 0.9 },
+    { freq: 560, freqEnd: 420, at: 0, duration: 0.05, type: "triangle", gain: 0.07 },
+  ],
+  // Warm rising cue when entering the site / joining a table.
   enter: [
-    { freq: 523.25, at: 0, duration: 0.12, type: "triangle", gain: 0.18 }, // C5
-    { freq: 659.25, at: 0.09, duration: 0.12, type: "triangle", gain: 0.18 }, // E5
-    { freq: 783.99, at: 0.18, duration: 0.24, type: "triangle", gain: 0.2 }, // G5
+    { freq: 523.25, at: 0, duration: 0.14, type: "triangle", gain: 0.15, detune: 6, lowpass: 2400 },
+    {
+      freq: 783.99,
+      at: 0.1,
+      duration: 0.28,
+      type: "triangle",
+      gain: 0.17,
+      detune: 6,
+      lowpass: 2600,
+    },
   ],
-  // Someone else shouted bingo — a quick, friendly alert.
+  // Someone else shouted bingo — a friendly ding-dong.
   bingo: [
-    { freq: 659.25, at: 0, duration: 0.12, type: "triangle", gain: 0.16 }, // E5
-    { freq: 880.0, at: 0.11, duration: 0.2, type: "triangle", gain: 0.16 }, // A5
+    { freq: 659.25, at: 0, duration: 0.16, type: "triangle", gain: 0.15, detune: 5, lowpass: 2500 },
+    {
+      freq: 880.0,
+      at: 0.14,
+      duration: 0.3,
+      type: "triangle",
+      gain: 0.15,
+      detune: 5,
+      lowpass: 2700,
+    },
   ],
-  // You won (bingo or raffle) — a cheerful ascending fanfare.
+  // You won (bingo or raffle) — a cheerful, warm arpeggio.
   winner: [
-    { freq: 523.25, at: 0, duration: 0.13, type: "triangle", gain: 0.22 }, // C5
-    { freq: 659.25, at: 0.12, duration: 0.13, type: "triangle", gain: 0.22 }, // E5
-    { freq: 783.99, at: 0.24, duration: 0.13, type: "triangle", gain: 0.22 }, // G5
-    { freq: 1046.5, at: 0.36, duration: 0.45, type: "triangle", gain: 0.24 }, // C6 hold
-    { freq: 1318.5, at: 0.42, duration: 0.5, type: "sine", gain: 0.12 }, // E6 shimmer
+    { freq: 523.25, at: 0, duration: 0.16, type: "triangle", gain: 0.2, detune: 6, lowpass: 2600 },
+    {
+      freq: 659.25,
+      at: 0.11,
+      duration: 0.16,
+      type: "triangle",
+      gain: 0.2,
+      detune: 6,
+      lowpass: 2700,
+    },
+    {
+      freq: 783.99,
+      at: 0.22,
+      duration: 0.18,
+      type: "triangle",
+      gain: 0.2,
+      detune: 6,
+      lowpass: 2800,
+    },
+    {
+      freq: 1046.5,
+      at: 0.34,
+      duration: 0.5,
+      type: "triangle",
+      gain: 0.22,
+      detune: 7,
+      lowpass: 3000,
+    },
   ],
-  // The round/game ended (for everyone) — a gentle resolving cadence.
+  // The round/game ended for everyone — a gentle resolving cadence.
   gameOver: [
-    { freq: 783.99, at: 0, duration: 0.16, type: "triangle", gain: 0.16 }, // G5
-    { freq: 659.25, at: 0.16, duration: 0.16, type: "triangle", gain: 0.16 }, // E5
-    { freq: 523.25, at: 0.32, duration: 0.42, type: "triangle", gain: 0.18 }, // C5 resolve
+    { freq: 659.25, at: 0, duration: 0.18, type: "triangle", gain: 0.15, detune: 5, lowpass: 2400 },
+    {
+      freq: 523.25,
+      at: 0.16,
+      duration: 0.2,
+      type: "triangle",
+      gain: 0.15,
+      detune: 5,
+      lowpass: 2300,
+    },
+    {
+      freq: 392.0,
+      at: 0.32,
+      duration: 0.5,
+      type: "triangle",
+      gain: 0.16,
+      detune: 5,
+      lowpass: 2100,
+    },
   ],
 };
 
@@ -94,40 +164,115 @@ function getContext() {
   return context;
 }
 
-/**
- * Browsers start audio suspended until a user gesture; call this from one.
- */
+/** Browsers start audio suspended until a user gesture; call this from one. */
 export function unlockAudio() {
   const ctx = getContext();
   if (ctx?.state === "suspended") void ctx.resume();
 }
 
-/**
- * @param {AudioContext} ctx
- * @param {Tone} tone
- * @param {AudioNode} [destination]
- */
-function scheduleTone(ctx, tone, destination) {
-  const start = ctx.currentTime + tone.at;
-  const end = start + tone.duration;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = tone.type || "sine";
-  osc.frequency.setValueAtTime(tone.freq, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(tone.gain ?? 0.15, start + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, end);
-  osc.connect(gain).connect(destination ?? ctx.destination);
-  osc.start(start);
-  osc.stop(end + 0.02);
+// --- Low-level voice scheduling ----------------------------------------------
+
+/** @type {AudioBuffer | null} */
+let noiseBuffer = null;
+
+function getNoiseBuffer(ctx) {
+  if (noiseBuffer) return noiseBuffer;
+  if (typeof ctx.createBuffer !== "function") return null;
+  const rate = ctx.sampleRate || 44100;
+  const buf = ctx.createBuffer(1, Math.floor(rate * 0.3), rate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  noiseBuffer = buf;
+  return buf;
 }
 
-/** Schedules an arbitrary set of tones. Never throws. */
-function emit(tones, ctx = getContext()) {
+function voiceStart(ctx, v) {
+  return v.start != null ? v.start : ctx.currentTime + (v.at || 0);
+}
+
+/**
+ * @param {AudioContext} ctx
+ * @param {Voice} v
+ * @param {AudioNode} dest
+ */
+function scheduleTone(ctx, v, dest) {
+  const start = voiceStart(ctx, v);
+  const end = start + v.duration;
+  const peak = v.gain ?? 0.15;
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(peak, start + (v.attack ?? 0.012));
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+  if (v.lowpass && typeof ctx.createBiquadFilter === "function") {
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(v.lowpass, start);
+    gain.connect(lp).connect(dest);
+  } else {
+    gain.connect(dest);
+  }
+
+  const addOsc = (detune) => {
+    const osc = ctx.createOscillator();
+    osc.type = v.type || "sine";
+    osc.frequency.setValueAtTime(v.freq ?? 440, start);
+    if (v.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(1, v.freqEnd), end);
+    if (detune && typeof osc.detune?.setValueAtTime === "function")
+      osc.detune.setValueAtTime(detune, start);
+    osc.connect(gain);
+    osc.start(start);
+    osc.stop(end + 0.03);
+  };
+
+  addOsc(0);
+  if (v.detune) {
+    addOsc(v.detune);
+    addOsc(-v.detune);
+  }
+}
+
+/**
+ * @param {AudioContext} ctx
+ * @param {Voice} v
+ * @param {AudioNode} dest
+ */
+function scheduleNoise(ctx, v, dest) {
+  if (typeof ctx.createBufferSource !== "function") return;
+  const buffer = getNoiseBuffer(ctx);
+  if (!buffer) return;
+  const start = voiceStart(ctx, v);
+  const end = start + v.duration;
+
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(v.gain ?? 0.06, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+  if (typeof ctx.createBiquadFilter === "function") {
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(v.freq ?? 2000, start);
+    bp.Q.setValueAtTime(v.q ?? 1, start);
+    src.connect(bp).connect(gain).connect(dest);
+  } else {
+    src.connect(gain).connect(dest);
+  }
+  src.start(start);
+  src.stop(end + 0.02);
+}
+
+/** Schedules a set of voices to a destination. Never throws. */
+function emit(voices, ctx = getContext(), dest) {
   try {
     if (!ctx || ctx.state === "closed") return false;
     if (ctx.state === "suspended") void ctx.resume();
-    tones.forEach((tone) => scheduleTone(ctx, tone));
+    const out = dest || ctx.destination;
+    voices.forEach((v) =>
+      v.kind === "noise" ? scheduleNoise(ctx, v, out) : scheduleTone(ctx, v, out)
+    );
     return true;
   } catch {
     return false;
@@ -142,9 +287,9 @@ function emit(tones, ctx = getContext()) {
  */
 export function playSound(name, options = {}) {
   const muted = options.muted ?? readSfxMuted();
-  const tones = SOUNDS[name];
-  if (muted || !tones) return false;
-  return emit(tones, options.ctx ?? getContext());
+  const voices = SOUNDS[name];
+  if (muted || !voices) return false;
+  return emit(voices, options.ctx ?? getContext());
 }
 
 /**
@@ -158,67 +303,74 @@ export function playCountdownTick(secondsLeft, options = {}) {
   const muted = options.muted ?? readSfxMuted();
   if (muted) return false;
   const n = Math.max(1, Math.min(10, secondsLeft));
-  const freq = 440 + (10 - n) * 60; // ~440 Hz at 10s → ~1000 Hz at 1s
+  const freq = 420 + (10 - n) * 55; // ~420 Hz at 10s → ~915 Hz at 1s
   const strong = secondsLeft <= 3;
   return emit(
     [
+      { kind: "noise", at: 0, duration: 0.03, gain: strong ? 0.1 : 0.06, freq: 2600, q: 1 },
       {
         freq,
+        freqEnd: freq * 0.82,
         at: 0,
-        duration: strong ? 0.15 : 0.08,
-        type: strong ? "square" : "triangle",
-        gain: strong ? 0.17 : 0.11,
+        duration: strong ? 0.12 : 0.07,
+        type: "triangle",
+        gain: strong ? 0.15 : 0.1,
+        lowpass: 3000,
       },
     ],
     options.ctx ?? getContext()
   );
 }
 
-// --- Background music ---------------------------------------------------------
+// --- Background music --------------------------------------------------------
 
-// An upbeat, bingo-hall-style loop: a classic I–vi–IV–V progression (C–Am–F–G)
-// with a soft bass note per bar and a bouncy arpeggio over it. Frequencies in Hz.
+// A warm, simple "music box" loop over a I–vi–IV–V progression (C–Am–F–G):
+// a soft bass per bar and a gentle melody with rests so it never feels
+// mechanical. 0 = rest. Frequencies in Hz.
 const MUSIC_BARS = [
-  { bass: 130.81, notes: [261.63, 329.63, 392.0, 523.25] }, // C:  C3 | C4 E4 G4 C5
-  { bass: 110.0, notes: [220.0, 261.63, 329.63, 440.0] }, // Am: A2 | A3 C4 E4 A4
-  { bass: 174.61, notes: [261.63, 349.23, 440.0, 523.25] }, // F:  F3 | C4 F4 A4 C5
-  { bass: 196.0, notes: [246.94, 293.66, 392.0, 493.88] }, // G:  G3 | B3 D4 G4 B4
+  { bass: 130.81, mel: [392.0, 0, 523.25, 392.0, 659.25, 0, 523.25, 440.0] }, // C
+  { bass: 110.0, mel: [329.63, 0, 440.0, 329.63, 523.25, 0, 440.0, 392.0] }, // Am
+  { bass: 174.61, mel: [349.23, 0, 440.0, 349.23, 523.25, 0, 440.0, 349.23] }, // F
+  { bass: 196.0, mel: [392.0, 0, 493.88, 392.0, 587.33, 0, 493.88, 440.0] }, // G
 ];
-// Which chord note each eighth plays — a gentle up-and-down bounce.
-const MUSIC_ARP = [0, 2, 1, 3, 2, 3, 1, 2];
-const MUSIC_EIGHTH = 0.3; // seconds per eighth note (~100 BPM)
-const MUSIC_STEPS_PER_BAR = MUSIC_ARP.length;
-const MUSIC_GAIN = 0.06;
+const MUSIC_EIGHTH = 0.32; // seconds per eighth note (~94 BPM)
+const MUSIC_STEPS_PER_BAR = 8;
+const MUSIC_GAIN = 0.05;
 
-// Tense variant for the final seconds: a faster, driving pulse that climbs.
-const MUSIC_INTENSE_BASS = 110.0; // A2 pulse
-const MUSIC_INTENSE_NOTES = [440.0, 523.25, 587.33, 659.25]; // A4 C5 D5 E5 (urgent)
+// Tense variant for the final seconds (only used if music ever plays then).
+const MUSIC_INTENSE_BASS = 110.0;
+const MUSIC_INTENSE_NOTES = [440.0, 523.25, 587.33, 659.25];
 const MUSIC_INTENSE_EIGHTH = 0.16;
 
 /** @type {{ timer: ReturnType<typeof setInterval> | null, master: GainNode | null, nextTime: number, step: number, intense: boolean }} */
 const music = { timer: null, master: null, nextTime: 0, step: 0, intense: false };
 
-function playMusicTone(ctx, master, freq, start, duration, type, peak) {
-  const end = start + duration;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(peak, start + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001, end);
-  osc.connect(gain).connect(master);
-  osc.start(start);
-  osc.stop(end + 0.05);
-}
-
 function scheduleMusicNote(ctx, master) {
   const t = music.nextTime;
   if (music.intense) {
-    // Driving pulse: a short bass hit plus a climbing note every eighth.
-    playMusicTone(ctx, master, MUSIC_INTENSE_BASS, t, MUSIC_INTENSE_EIGHTH * 0.7, "sine", 0.9);
-    const note = MUSIC_INTENSE_NOTES[music.step % MUSIC_INTENSE_NOTES.length];
-    playMusicTone(ctx, master, note, t, MUSIC_INTENSE_EIGHTH * 0.75, "sawtooth", 0.4);
+    scheduleTone(
+      ctx,
+      {
+        start: t,
+        duration: MUSIC_INTENSE_EIGHTH * 0.7,
+        freq: MUSIC_INTENSE_BASS,
+        type: "sine",
+        gain: 0.6,
+      },
+      master
+    );
+    scheduleTone(
+      ctx,
+      {
+        start: t,
+        duration: MUSIC_INTENSE_EIGHTH * 0.75,
+        freq: MUSIC_INTENSE_NOTES[music.step % MUSIC_INTENSE_NOTES.length],
+        type: "triangle",
+        gain: 0.4,
+        lowpass: 2200,
+      },
+      master
+    );
     music.step = (music.step + 1) % MUSIC_INTENSE_NOTES.length;
     music.nextTime += MUSIC_INTENSE_EIGHTH;
     return;
@@ -226,43 +378,55 @@ function scheduleMusicNote(ctx, master) {
 
   const bar = MUSIC_BARS[Math.floor(music.step / MUSIC_STEPS_PER_BAR) % MUSIC_BARS.length];
   const eighth = music.step % MUSIC_STEPS_PER_BAR;
-  // Warm bass note held for the whole bar.
+
   if (eighth === 0) {
-    playMusicTone(
+    scheduleTone(
       ctx,
-      master,
-      bar.bass,
-      t,
-      MUSIC_EIGHTH * MUSIC_STEPS_PER_BAR * 0.95,
-      "sine",
-      0.85
+      {
+        start: t,
+        duration: MUSIC_EIGHTH * MUSIC_STEPS_PER_BAR * 0.95,
+        freq: bar.bass,
+        type: "sine",
+        gain: 0.5,
+        attack: 0.03,
+        lowpass: 900,
+      },
+      master
     );
   }
-  // Bouncy arpeggio note, with a light swing on the off-beats.
-  const swing = eighth % 2 === 1 ? MUSIC_EIGHTH * 0.12 : 0;
-  playMusicTone(
-    ctx,
-    master,
-    bar.notes[MUSIC_ARP[eighth]],
-    t + swing,
-    MUSIC_EIGHTH * 0.8,
-    "triangle",
-    0.5
-  );
+
+  const note = bar.mel[eighth];
+  if (note) {
+    // A touch of human jitter in timing and loudness.
+    const swing = (eighth % 2 === 1 ? MUSIC_EIGHTH * 0.1 : 0) + Math.random() * 0.01;
+    scheduleTone(
+      ctx,
+      {
+        start: t + swing,
+        duration: MUSIC_EIGHTH * 1.5,
+        freq: note,
+        type: "triangle",
+        gain: 0.4 + Math.random() * 0.1,
+        attack: 0.01,
+        lowpass: 1600,
+      },
+      master
+    );
+  }
+
   music.step = (music.step + 1) % (MUSIC_BARS.length * MUSIC_STEPS_PER_BAR);
   music.nextTime += MUSIC_EIGHTH;
 }
 
 /**
  * Switches the running background music between the calm loop and the tense
- * final-seconds variant. No-op when music is not playing. Never throws.
+ * variant. No-op when music is not playing. Never throws.
  * @param {boolean} on
  */
 export function setMusicIntense(on) {
   const next = !!on;
   if (music.intense === next) return;
   music.intense = next;
-  // Realign the step counter so the new pattern starts cleanly.
   if (music.timer) music.step = 0;
 }
 
@@ -287,7 +451,7 @@ export function startMusic(options = {}) {
 
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(MUSIC_GAIN, ctx.currentTime + 1.2);
+    master.gain.exponentialRampToValueAtTime(MUSIC_GAIN, ctx.currentTime + 1.4);
     master.connect(ctx.destination);
     music.master = master;
     music.step = 0;
@@ -296,7 +460,6 @@ export function startMusic(options = {}) {
 
     const pump = () => {
       try {
-        // Schedule a little ahead so playback stays seamless.
         while (music.nextTime < ctx.currentTime + 0.6) scheduleMusicNote(ctx, master);
       } catch {
         stopMusic();
