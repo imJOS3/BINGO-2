@@ -21,4 +21,14 @@ export default defineConfig({
   optimizeDeps: {
     include: ["@fortawesome/fontawesome-free"], // Asegura que fontawesome se incluya correctamente
   },
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.{js,jsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      include: ["src/utils/**"],
+      thresholds: { statements: 70, lines: 70 },
+    },
+  },
 });
