@@ -16,7 +16,10 @@ import NotFound from "./routes/NotFound";
 
 export function App() {
   const { auth, login, logout, isAuthenticated } = useAuthStore();
-  const [showNavBar, setShowNavBar] = useState(true);
+  const [showNavBar, setShowNavBar] = useState(() => {
+    const path = typeof window !== "undefined" ? window.location.pathname : "";
+    return !(path.startsWith("/playing/") || /^\/game\/[^/]+$/.test(path));
+  });
 
   useEffect(() => {
     isAuthenticated();
@@ -33,13 +36,15 @@ export function App() {
   };
 
   const handleRouteChange = (e) => {
-    const currentPath = e.url;
-    // Oculta el NavBar solo en la ruta `/playing/:id`
-    setShowNavBar(!currentPath.startsWith("/playing/"));
+    const currentPath = (e.url || "").split("?")[0];
+    const isImmersive =
+      currentPath.startsWith("/playing/") ||
+      /^\/game\/[^/]+$/.test(currentPath);
+    setShowNavBar(!isImmersive);
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--bingo-felt-deep)]">
       {/* {showNavBar && <NavBar isAuthenticated={auth} onLogout={handleLogout} />} */}
       <main className={`min-h-0 flex-1 overflow-x-hidden ${showNavBar ? "overflow-y-auto" : "overflow-hidden"}`}>
         <Router onChange={handleRouteChange}>

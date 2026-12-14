@@ -93,13 +93,13 @@ export default function GameID({ id }) {
   }, [id, selectedGame?.id]);
 
   return (
-    <div className="bingo-felt relative flex h-full max-h-full min-h-0 w-full flex-col overflow-hidden text-white">
+    <div className="bingo-felt relative flex h-full min-h-0 w-full flex-col overflow-hidden text-white">
       <div className="pointer-events-none absolute inset-0 opacity-40">
         <div className="absolute -left-16 top-20 h-64 w-64 rounded-full bg-bingo-amber/20 blur-3xl" />
         <div className="absolute -right-20 bottom-24 h-72 w-72 rounded-full bg-bingo-red/15 blur-3xl" />
       </div>
 
-      <div className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto md:overflow-hidden">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
         <GameData />
       </div>
 

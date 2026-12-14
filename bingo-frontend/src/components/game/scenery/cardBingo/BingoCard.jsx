@@ -56,14 +56,14 @@ export default function BingoCard({ compact = false }) {
     <div
       className={`relative mx-auto w-full ${
         compact
-          ? "max-w-[16.5rem] sm:max-w-[18rem] md:h-full md:min-h-0 md:max-w-md"
+          ? "flex h-full min-h-[14rem] max-w-[19rem] flex-col sm:max-w-[21rem] md:min-h-0 md:max-w-md"
           : "max-w-md"
       }`}
     >
       <div
         className={`rounded-2xl bg-[var(--bingo-felt-light)] p-1.5 shadow-[6px_6px_0_rgba(6,40,32,0.35)] sm:p-3 ${
           compact
-            ? "aspect-[5/6] md:aspect-auto md:flex md:h-full md:min-h-0 md:flex-col"
+            ? "flex min-h-0 flex-1 flex-col"
             : "aspect-[5/6]"
         }`}
       >
@@ -74,7 +74,7 @@ export default function BingoCard({ compact = false }) {
         ) : selectedCard ? (
           <div
             className={`grid h-full min-h-0 grid-cols-5 grid-rows-6 gap-0.5 sm:gap-1.5 ${
-              compact ? "md:flex-1" : ""
+              compact ? "flex-1" : ""
             }`}
           >
             {LETTERS.map((letter) => (

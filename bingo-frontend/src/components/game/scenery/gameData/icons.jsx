@@ -61,6 +61,18 @@ export function TargetIcon({ size = 18, className = "" }) {
   );
 }
 
+export function ChevronIcon({ size = 18, className = "", down = true }) {
+  return (
+    <svg width={size} height={size} className={className} {...base}>
+      {down ? (
+        <path d="M6 9l6 6 6-6" />
+      ) : (
+        <path d="M6 15l6-6 6 6" />
+      )}
+    </svg>
+  );
+}
+
 export function ChatIcon({ size = 18, className = "" }) {
   return (
     <svg width={size} height={size} className={className} {...base}>
