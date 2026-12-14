@@ -26,6 +26,8 @@ import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import dotenv from 'dotenv';
 import openapiSpec from './docs/openapi.js';
+import { parseAllowedOrigins, isOriginAllowed } from './utils/allowedOrigins.js';
+import { isDatabaseReady, markDatabaseReady } from './database/status.js';
 
 dotenv.config();
 
@@ -36,17 +38,8 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const server = http.createServer(app);
 
-const allowedOrigins = [
-  'https://www.bingonline.fun',
-  'https://bingonline.fun',
-  'https://bingo-2-ten.vercel.app',
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-];
-
-if (process.env.FRONTEND_URL) {
-  allowedOrigins.push(process.env.FRONTEND_URL.replace(/\/$/, ''));
-}
+const allowedOrigins = parseAllowedOrigins();
+console.log(`CORS: ${allowedOrigins.join(', ')}`);
 
 const corsOptions = {
   origin: (origin, callback) => {
@@ -68,6 +61,17 @@ setIO(io);
 
 app.use(cors(corsOptions));
 app.use(express.json());
+
+// Lightweight liveness probe for uptime pings and the frontend wake-up screen.
+// Never touches MySQL so it answers even while the database is still connecting.
+app.get('/api/health', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    status: 'ok',
+    uptime: Math.round(process.uptime()),
+    database: isDatabaseReady() ? 'connected' : 'connecting',
+  });
+});
 
 app.get('/api/openapi.json', (_req, res) => {
   res.json(openapiSpec);
