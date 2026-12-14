@@ -2,6 +2,9 @@ import { create } from "zustand";
 import axios from "axios";
 import { toUserMessage } from "../src/utils/userError";
 
+// Ids may arrive as numbers or strings (route params vs API payloads).
+const sameId = (a, b) => String(a) === String(b);
+
 const apiUrl = import.meta.env.VITE_API_URL; // Usar la variable de entorno para la URL base
 
 // Función para obtener datos de localStorage
@@ -143,12 +146,12 @@ const useBingoCardStore = create((set) => {
           const updatedState = {
             ...state,
             cards: state.cards.map((c) =>
-              c.user_id == user_id && c.game_id == game_id ? card : c
+              sameId(c.user_id, user_id) && sameId(c.game_id, game_id) ? card : c
             ),
             selectedCard:
               state.selectedCard &&
-              state.selectedCard.user_id == user_id &&
-              state.selectedCard.game_id == game_id
+              sameId(state.selectedCard.user_id, user_id) &&
+              sameId(state.selectedCard.game_id, game_id)
                 ? card
                 : state.selectedCard,
           };

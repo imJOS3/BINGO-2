@@ -70,7 +70,7 @@ const sanitizeNickname = (raw) => {
 };
 
 const uniqueNickname = async (baseName) => {
-  let nickname = sanitizeNickname(baseName);
+  const nickname = sanitizeNickname(baseName);
   let attempt = 0;
   while (attempt < 20) {
     const candidate = attempt === 0 ? nickname : `${nickname.slice(0, 14)}${attempt}`;

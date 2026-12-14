@@ -23,7 +23,7 @@ const Login = ({ setShowLogin }) => {
     }
 
     try {
-      const response = await login(email, password);
+      await login(email, password);
       setSuccess("¡Inicio de sesión exitoso!");
       route("/games");
       setSuccess(null); // Reset success after redirect

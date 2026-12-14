@@ -126,7 +126,7 @@ export function getBallVariants() {
 
 export function generateBingoBall(usedNumbers, setUsedNumbers) {
   const letters = ["B", "I", "N", "G", "O"];
-  let num, letter, columnIndex;
+  let num, columnIndex;
 
   // Genera un número que no haya sido usado anteriormente
   do {
@@ -142,7 +142,7 @@ export function generateBingoBall(usedNumbers, setUsedNumbers) {
   setUsedNumbers((prev) => new Set([...prev, num]));
 
   // Asigna la letra correspondiente según la columna
-  letter = letters[columnIndex];
+  const letter = letters[columnIndex];
 
   return { letter, num };
 }

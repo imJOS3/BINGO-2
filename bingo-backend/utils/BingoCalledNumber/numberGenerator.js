@@ -1,6 +1,6 @@
 export const NumberGenerator = () => {
   let availableNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
-  let calledNumbers = new Set();
+  const calledNumbers = new Set();
 
   const resetNumbers = () => {
     availableNumbers = Array.from({ length: 75 }, (_, i) => i + 1); // Vuelve a llenar los números disponibles

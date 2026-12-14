@@ -6,7 +6,7 @@ import BingoCard from "../components/home/BingoCard";
 import { generateBingoCard, getBallVariants, generateBingoBall } from "../utils/bingoUtils";
 
 export default function Home() {
-  const [bingoCard, setBingoCard] = useState(generateBingoCard());
+  const [bingoCard] = useState(generateBingoCard());
   const [currentBall, setCurrentBall] = useState(null);
   const [ballStage, setBallStage] = useState("entering");
   const [usedNumbers, setUsedNumbers] = useState(new Set());

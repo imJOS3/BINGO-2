@@ -2,7 +2,6 @@ import { useState, useEffect } from "preact/hooks";
 import { motion } from "framer-motion";
 import ModePatternPicker, {
   MODE_PATTERNS,
-  emptyPattern,
   clonePattern,
   countActiveCells,
   getModeKey,

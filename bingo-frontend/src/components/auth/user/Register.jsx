@@ -22,7 +22,7 @@ export default function Register({ setShowLogin }) {
     }
 
     try {
-      const response = await register(username, email, password);
+      await register(username, email, password);
       setSuccess("¡Usuario creado correctamente! Ahora puedes iniciar sesión.");
       setUsername("");
       setEmail("");
