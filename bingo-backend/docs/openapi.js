@@ -298,6 +298,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
       get: {
         tags: ["Sistema"],
         summary: "Liveness del servidor (no consulta MySQL)",
+        security: [],
         responses: {
           200: {
             description: "Servidor activo",
@@ -313,6 +314,36 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
                 },
               },
             },
+          },
+        },
+      },
+    },
+    "/stats": {
+      get: {
+        tags: ["Sistema"],
+        summary: "Estadísticas públicas agregadas (sin datos personales, caché 60 s)",
+        security: [],
+        responses: {
+          200: {
+            description: "Conteos globales",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    tablesCreated: { type: "integer", example: 120 },
+                    tablesPlayed: { type: "integer", example: 85 },
+                    players: { type: "integer", example: 340 },
+                    tablesWithWinner: { type: "integer", example: 60 },
+                    generatedAt: { type: "string", format: "date-time" },
+                  },
+                },
+              },
+            },
+          },
+          503: {
+            description: "Base de datos no disponible",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
           },
         },
       },
