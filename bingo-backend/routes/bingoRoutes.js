@@ -1,5 +1,7 @@
 import express from "express";
 import { optionalAuth, requireAuth, requireSelf } from "../middleware/authMiddleware.js";
+import { validateBody } from "../middleware/validate.js";
+import { schemas } from "../validation/schemas.js";
 import {
   createBingoCard,
   getBingoCardsByUserAndGame,
@@ -38,10 +40,10 @@ import {
 const router = express.Router();
 
 // Auth (público)
-router.post("/login", LoginUser);
-router.post("/register", RegisterUser);
-router.post("/auth/guest", GuestAuth);
-router.post("/auth/google", GoogleAuth);
+router.post("/login", validateBody(schemas.login), LoginUser);
+router.post("/register", validateBody(schemas.register), RegisterUser);
+router.post("/auth/guest", validateBody(schemas.guest), GuestAuth);
+router.post("/auth/google", validateBody(schemas.google), GoogleAuth);
 
 // Lecturas públicas / con auth opcional
 router.get("/game", getAllGames);
@@ -54,21 +56,26 @@ router.get("/card/:id", getBingoCardById);
 router.get("/called-number/:game_id", getCalledNumbersByGame);
 
 // Actions: the acting user always comes from the JWT
-router.post("/game", requireAuth, createGame);
-router.put("/games/:id", requireAuth, updateGame);
+router.post("/game", requireAuth, validateBody(schemas.createGame), createGame);
+router.put("/games/:id", requireAuth, validateBody(schemas.updateGame), updateGame);
 router.post("/games/:id/start", requireAuth, startGame);
-router.post("/games/:id/restart", requireAuth, restartGame);
-router.post("/games/:id/claim-win", requireAuth, claimWin);
+router.post("/games/:id/restart", requireAuth, validateBody(schemas.restartGame), restartGame);
+router.post("/games/:id/claim-win", requireAuth, validateBody(schemas.claimWin), claimWin);
 router.patch("/games/:id/finalize", requireAuth, finalizeGame);
 router.patch("/games/:id/activate", requireAuth, activateGame);
 
-router.post("/game/:game_id/join", requireAuth, joinGame);
+router.post("/game/:game_id/join", requireAuth, validateBody(schemas.joinGame), joinGame);
 router.post("/game/:game_id/leave", requireAuth, leaveGame);
 
-router.post("/generate-card", requireAuth, createBingoCard);
+router.post("/generate-card", requireAuth, validateBody(schemas.generateCard), createBingoCard);
 router.put("/bingo-cards/:id", requireAuth, updateBingoCardById);
 router.put("/bingo-cards/:user_id/:game_id", requireSelf("user_id"), updateBingoCardByUserAndGame);
-router.patch("/bingo-cards/:user_id/:game_id/marks", requireSelf("user_id"), updateMarkedNumbers);
+router.patch(
+  "/bingo-cards/:user_id/:game_id/marks",
+  requireSelf("user_id"),
+  validateBody(schemas.marks),
+  updateMarkedNumbers
+);
 router.delete("/bingo-card/:id", requireAuth, deleteBingoCardById);
 router.delete(
   "/bingo-card/user/:user_id/game/:game_id",
