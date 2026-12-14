@@ -8,7 +8,9 @@ const openapiSpec = {
 API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
 
 - Prefijo: \`/api\`
-- Auth: JWT Bearer. La mayoría de acciones aceptan JWT **o** \`user_id\` / \`creator_id\` en el body (compatibilidad).
+- Auth: JWT Bearer **obligatorio** en todas las acciones (crear, unirse, iniciar, cantar, marcar…). El usuario sale siempre del token; \`user_id\` / \`creator_id\` en el body se ignoran. Sin token o con token vencido: \`401 { code: "UNAUTHORIZED" }\`.
+- Validación: \`400 { code: "VALIDATION_ERROR", message, errors: [{ field, message }] }\`.
+- Límite de peticiones por IP: \`429 { code: "RATE_LIMITED" }\` (más estricto en auth y en crear mesa).
 - Tiempo real: Socket.IO en la misma URL del servidor (\`/socket.io\`). No forma parte de REST; ver README.
 - \`join_key\` de mesas privadas **nunca** se envía al cliente salvo al anfitrión.
     `.trim(),
@@ -128,10 +130,6 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
         required: ["game_name"],
         properties: {
           game_name: { type: "string" },
-          creator_id: {
-            type: "integer",
-            description: "Obligatorio si no hay JWT.",
-          },
           game_time: { type: "integer", enum: [3, 4, 5, 6], default: 3 },
           game_mode_id: { type: "integer", minimum: 1, maximum: 9, default: 1 },
           is_public: { type: "boolean", default: true },
@@ -294,7 +292,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
       },
     },
   },
-  security: [{ bearerAuth: [] }, {}],
+  security: [{ bearerAuth: [] }],
   paths: {
     "/health": {
       get: {
@@ -520,17 +518,9 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
         tags: ["Mesas"],
         summary: "Detalle de una mesa",
         description:
-          "`id` puede ser el ID, el `room_code` o el nombre. El anfitrión ve `join_key` si pasa JWT o `?user_id=`.",
-        security: [],
-        parameters: [
-          { $ref: "#/components/parameters/GameId" },
-          {
-            name: "user_id",
-            in: "query",
-            schema: { type: "integer" },
-            description: "Para recibir join_key si eres el anfitrión.",
-          },
-        ],
+          "`id` puede ser el ID, el `room_code` o el nombre. El anfitrión ve `join_key` si envía su JWT.",
+        security: [{ bearerAuth: [] }, {}],
+        parameters: [{ $ref: "#/components/parameters/GameId" }],
         responses: {
           200: {
             description: "Mesa",
@@ -573,7 +563,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
             "application/json": {
               schema: {
                 type: "object",
-                properties: { creator_id: { type: "integer" } },
+                properties: {},
               },
             },
           },
@@ -612,7 +602,6 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
               schema: {
                 type: "object",
                 properties: {
-                  creator_id: { type: "integer" },
                   game_mode_id: { type: "integer" },
                   win_pattern: {
                     type: "array",
@@ -661,7 +650,6 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
               schema: {
                 type: "object",
                 properties: {
-                  user_id: { type: "integer" },
                   nickname: { type: "string" },
                 },
               },
@@ -705,7 +693,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
             "application/json": {
               schema: {
                 type: "object",
-                properties: { creator_id: { type: "integer" } },
+                properties: {},
               },
             },
           },
@@ -741,7 +729,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
             "application/json": {
               schema: {
                 type: "object",
-                properties: { creator_id: { type: "integer" } },
+                properties: {},
               },
             },
           },
@@ -806,7 +794,6 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
               schema: {
                 type: "object",
                 properties: {
-                  user_id: { type: "integer" },
                   join_key: { type: "string" },
                 },
               },
@@ -850,7 +837,7 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
             "application/json": {
               schema: {
                 type: "object",
-                properties: { user_id: { type: "integer" } },
+                properties: {},
               },
             },
           },
@@ -888,7 +875,6 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
                 required: ["game_id"],
                 properties: {
                   game_id: { type: "integer" },
-                  user_id: { type: "integer" },
                 },
               },
             },
