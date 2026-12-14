@@ -9,6 +9,7 @@ import { stopBallCaller } from "./ballCaller.js";
 import { promoteSpectators } from "./playerRoster.js";
 import { countValidMarks } from "../utils/bingoCard/winPattern.js";
 import { toClientGame } from "../utils/gamePublic.js";
+import { drawWinner, ticketsFor } from "../utils/raffle.js";
 
 /** Tramo final en el que cantar un bingo falso deja fuera de la ronda. */
 export const LAST_CALL_MS = 60000;
@@ -61,25 +62,6 @@ export const resumeTimeUps = async () => {
   } catch (error) {
     console.warn("No se pudieron reanudar los relojes:", error.message);
   }
-};
-
-/**
- * Papeletas: una de regalo para que nadie quede fuera del sorteo y una más
- * por cada ficha puesta sobre un número cantado. Quien cantó un bingo falso
- * en el último minuto se queda sin ninguna.
- */
-const ticketsFor = ({ eliminated, marks }) => (eliminated ? 0 : marks + 1);
-
-const drawWinner = (participants) => {
-  const total = participants.reduce((sum, p) => sum + p.tickets, 0);
-  if (!total) return null;
-
-  let roll = Math.random() * total;
-  for (const participant of participants) {
-    roll -= participant.tickets;
-    if (roll < 0) return participant;
-  }
-  return participants[participants.length - 1];
 };
 
 export const runConsolationRaffle = async (gameId) => {
