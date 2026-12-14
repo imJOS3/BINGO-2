@@ -16,10 +16,7 @@ export default function PatternProgress() {
   const { selectedCard } = useBingoCardStore();
   const { calledNumbers } = useCalledNumbersStore();
 
-  const cells = getPatternForGameMode(
-    selectedGame?.game_mode_id,
-    selectedGame?.win_pattern
-  );
+  const cells = getPatternForGameMode(selectedGame?.game_mode_id, selectedGame?.win_pattern);
   const marks =
     selectedCard?.marked_numbers && typeof selectedCard.marked_numbers === "object"
       ? selectedCard.marked_numbers

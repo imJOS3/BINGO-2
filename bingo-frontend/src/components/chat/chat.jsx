@@ -32,11 +32,7 @@ function MessageBubble({ msg, isMine }) {
     <div className={`flex max-w-[85%] flex-col gap-0.5 ${align}`}>
       {!isMine && (
         <div className="mb-0.5 flex items-center gap-1.5 px-1">
-          <span
-            className={`text-xs font-bold ${
-              isHost ? "text-[#8a5a00]" : "text-[#0a5f7a]"
-            }`}
-          >
+          <span className={`text-xs font-bold ${isHost ? "text-[#8a5a00]" : "text-[#0a5f7a]"}`}>
             {msg.nickname || "Jugador"}
           </span>
           {isHost && (
@@ -60,11 +56,7 @@ function MessageBubble({ msg, isMine }) {
           {msg.message}
         </p>
         <div className="mt-1 flex items-center justify-end gap-1">
-          {isMine && (
-            <span className="text-[0.65rem] font-bold text-[#0b3d32]">
-              Tú
-            </span>
-          )}
+          {isMine && <span className="text-[0.65rem] font-bold text-[#0b3d32]">Tú</span>}
           <span className="text-[0.65rem] font-semibold text-[#3d4f4a]">
             {formatTime(msg.createdAt)}
           </span>
@@ -150,9 +142,7 @@ export default function Chat({ isOpen, toggleChat, gameId, docked = false }) {
   const panel = (
     <div
       className={`flex min-h-0 flex-col overflow-hidden border border-white/20 text-[#12241f] shadow-[0_12px_28px_rgba(0,0,0,0.35)] ${
-        docked
-          ? "h-full w-full rounded-2xl"
-          : "h-full w-full rounded-l-2xl rounded-r-none"
+        docked ? "h-full w-full rounded-2xl" : "h-full w-full rounded-l-2xl rounded-r-none"
       }`}
       role="dialog"
       aria-label="Chat de la partida"
@@ -181,9 +171,7 @@ export default function Chat({ isOpen, toggleChat, gameId, docked = false }) {
           <div className="mt-auto flex flex-col gap-2">
             {messages.map((msg) => {
               const isMine =
-                (myId != null &&
-                  msg.userId != null &&
-                  String(msg.userId) === String(myId)) ||
+                (myId != null && msg.userId != null && String(msg.userId) === String(myId)) ||
                 (myId == null && msg.nickname === myNickname);
               return (
                 <MessageBubble
@@ -234,9 +222,7 @@ export default function Chat({ isOpen, toggleChat, gameId, docked = false }) {
         aria-label="Cerrar chat"
         onClick={toggleChat}
       />
-      <div className="absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3.25rem))]">
-        {panel}
-      </div>
+      <div className="absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3.25rem))]">{panel}</div>
     </div>
   );
 }

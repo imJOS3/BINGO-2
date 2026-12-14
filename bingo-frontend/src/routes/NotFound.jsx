@@ -7,61 +7,71 @@ export default function NotFound() {
         {/* Bolas de bingo flotando alrededor del 404 */}
         <div className="relative w-80 h-80 mb-8 mx-auto">
           {/* Bola 1 - Arriba izquierda */}
-          <div 
+          <div
             className="absolute w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center font-bold text-white text-lg shadow-lg"
             style={{
-              top: '10px',
-              left: '20px',
-              animation: 'float1 3s ease-in-out infinite'
+              top: "10px",
+              left: "20px",
+              animation: "float1 3s ease-in-out infinite",
             }}
-          >B</div>
+          >
+            B
+          </div>
 
           {/* Bola 2 - Arriba derecha */}
-          <div 
+          <div
             className="absolute w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center font-bold text-gray-800 text-lg shadow-lg"
             style={{
-              top: '20px',
-              right: '30px',
-              animation: 'float2 3.5s ease-in-out infinite'
+              top: "20px",
+              right: "30px",
+              animation: "float2 3.5s ease-in-out infinite",
             }}
-          >I</div>
+          >
+            I
+          </div>
 
           {/* Bola 3 - Centro derecha */}
-          <div 
+          <div
             className="absolute w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center font-bold text-white text-lg shadow-lg"
             style={{
-              top: '50%',
-              right: '10px',
-              transform: 'translateY(-50%)',
-              animation: 'float3 3.2s ease-in-out infinite'
+              top: "50%",
+              right: "10px",
+              transform: "translateY(-50%)",
+              animation: "float3 3.2s ease-in-out infinite",
             }}
-          >N</div>
+          >
+            N
+          </div>
 
           {/* Bola 4 - Abajo derecha */}
-          <div 
+          <div
             className="absolute w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center font-bold text-white text-lg shadow-lg"
             style={{
-              bottom: '20px',
-              right: '30px',
-              animation: 'float4 3.4s ease-in-out infinite'
+              bottom: "20px",
+              right: "30px",
+              animation: "float4 3.4s ease-in-out infinite",
             }}
-          >G</div>
+          >
+            G
+          </div>
 
           {/* Bola 5 - Abajo izquierda */}
-          <div 
+          <div
             className="absolute w-12 h-12 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center font-bold text-white text-lg shadow-lg"
             style={{
-              bottom: '10px',
-              left: '20px',
-              animation: 'float5 3.3s ease-in-out infinite'
+              bottom: "10px",
+              left: "20px",
+              animation: "float5 3.3s ease-in-out infinite",
             }}
-          >O</div>
+          >
+            O
+          </div>
 
           {/* Centro con pulsación */}
-          <div 
+          <div
             className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
             style={{
-              animation: 'pulse-scale 2s ease-in-out infinite'
+              animation: "pulse-scale 2s ease-in-out infinite",
             }}
           >
             <h1 className="text-9xl font-bold text-white drop-shadow-lg">404</h1>

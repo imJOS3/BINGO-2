@@ -9,19 +9,13 @@ export const fullPattern = () =>
   Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => true));
 
 const column = (col) =>
-  Array.from({ length: 5 }, () =>
-    Array.from({ length: 5 }, (_, c) => c === col)
-  );
+  Array.from({ length: 5 }, () => Array.from({ length: 5 }, (_, c) => c === col));
 
 const rightDiagonal = () =>
-  Array.from({ length: 5 }, (_, r) =>
-    Array.from({ length: 5 }, (_, c) => c === r)
-  );
+  Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => c === r));
 
 const leftDiagonal = () =>
-  Array.from({ length: 5 }, (_, r) =>
-    Array.from({ length: 5 }, (_, c) => c === 4 - r)
-  );
+  Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => c === 4 - r));
 
 export const clonePattern = (cells) => cells.map((row) => [...row]);
 
@@ -230,12 +224,7 @@ export function PatternBoard({
   );
 }
 
-export default function ModePatternPicker({
-  value,
-  onChange,
-  customCells,
-  onCustomCellsChange,
-}) {
+export default function ModePatternPicker({ value, onChange, customCells, onCustomCellsChange }) {
   const isCustom = value === "Custom";
   const preset = MODE_PATTERNS.find((m) => m.key === value) || MODE_PATTERNS[0];
   const previewCells = isCustom ? customCells : preset.cells;
@@ -257,9 +246,7 @@ export default function ModePatternPicker({
           size="lg"
           showLetters
           interactive={isCustom}
-          onToggleCell={(r, c) =>
-            onCustomCellsChange?.(toggleCell(customCells, r, c))
-          }
+          onToggleCell={(r, c) => onCustomCellsChange?.(toggleCell(customCells, r, c))}
           className="w-[min(100%,13.5rem)] shadow-[4px_4px_0_rgba(0,0,0,0.2)]"
         />
         <div className="w-full min-w-0 text-center">
@@ -267,9 +254,7 @@ export default function ModePatternPicker({
             {isCustom ? "Personalizado" : preset.label}
           </p>
           <p className="mt-1.5 text-sm text-bingo-ink/65">
-            {isCustom
-              ? "Toca casillas del cartón o usa filas/columnas rápidas"
-              : preset.hint}
+            {isCustom ? "Toca casillas del cartón o usa filas/columnas rápidas" : preset.hint}
           </p>
           <p className="mt-2 text-xs font-semibold text-bingo-felt/70">
             {activeCount} casilla{activeCount === 1 ? "" : "s"} requerida
@@ -287,9 +272,7 @@ export default function ModePatternPicker({
                     <button
                       key={`row-${r}`}
                       type="button"
-                      onClick={() =>
-                        onCustomCellsChange?.(toggleRow(customCells, r))
-                      }
+                      onClick={() => onCustomCellsChange?.(toggleRow(customCells, r))}
                       className="rounded-lg border border-bingo-felt/25 bg-white/60 px-2.5 py-1 text-xs font-bold text-[var(--bingo-felt)] transition hover:bg-white"
                     >
                       F{r + 1}
@@ -306,9 +289,7 @@ export default function ModePatternPicker({
                     <button
                       key={`col-${letter}`}
                       type="button"
-                      onClick={() =>
-                        onCustomCellsChange?.(toggleColumn(customCells, c))
-                      }
+                      onClick={() => onCustomCellsChange?.(toggleColumn(customCells, c))}
                       className="rounded-lg border border-bingo-felt/25 bg-white/60 px-2.5 py-1 text-xs font-bold text-[var(--bingo-felt)] transition hover:bg-white"
                     >
                       {letter}
@@ -345,14 +326,10 @@ export default function ModePatternPicker({
 
       <div className="mx-auto grid w-full max-w-sm grid-cols-3 justify-items-center gap-2.5">
         {MODE_PATTERNS.map((mode) => {
-          const thumb =
-            mode.key === "Custom" ? customCells : mode.cells;
+          const thumb = mode.key === "Custom" ? customCells : mode.cells;
           const isSelected = mode.key === value;
           return (
-            <div
-              key={mode.key}
-              className="flex w-full max-w-[5.5rem] flex-col items-center gap-1"
-            >
+            <div key={mode.key} className="flex w-full max-w-[5.5rem] flex-col items-center gap-1">
               <PatternBoard
                 cells={thumb}
                 size="sm"
@@ -362,9 +339,7 @@ export default function ModePatternPicker({
               />
               <span
                 className={`w-full truncate text-center text-[0.6rem] font-semibold leading-tight ${
-                  isSelected
-                    ? "text-[var(--bingo-felt)]"
-                    : "text-bingo-ink/55"
+                  isSelected ? "text-[var(--bingo-felt)]" : "text-bingo-ink/55"
                 }`}
               >
                 {mode.label}

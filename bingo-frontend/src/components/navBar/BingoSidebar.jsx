@@ -22,9 +22,7 @@ export default function BingoSidebar({
 }) {
   const { userInfo, logout } = useAuthStore();
   const isGuest = Boolean(userInfo?.isGuest);
-  const [menuBalls] = useState(() =>
-    generateRandomBingoBalls(5, { keepLetterOrder: true })
-  );
+  const [menuBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,8 +64,7 @@ export default function BingoSidebar({
           <motion.aside
             className="fixed left-0 top-0 z-[70] flex h-full w-[min(20rem,88vw)] flex-col overflow-hidden border-r-4 border-[var(--bingo-amber)]"
             style={{
-              background:
-                "linear-gradient(180deg, #145a4a 0%, #0b3d32 45%, #062820 100%)",
+              background: "linear-gradient(180deg, #145a4a 0%, #0b3d32 45%, #062820 100%)",
             }}
             initial={{ x: "-105%" }}
             animate={{ x: 0 }}
@@ -120,8 +117,7 @@ export default function BingoSidebar({
               {actions.map((action) => {
                 const isActive =
                   action.path &&
-                  (activePath === action.path ||
-                    activePath.startsWith(`${action.path}/`));
+                  (activePath === action.path || activePath.startsWith(`${action.path}/`));
                 return (
                   <button
                     key={action.id}
@@ -134,13 +130,9 @@ export default function BingoSidebar({
                       action.tone
                     )} ${isActive ? "ring-2 ring-[var(--bingo-amber)]" : ""}`}
                   >
-                    <span className="block font-bingo text-sm leading-none">
-                      {action.label}
-                    </span>
+                    <span className="block font-bingo text-sm leading-none">{action.label}</span>
                     {action.hint && (
-                      <span className="mt-1 block text-xs opacity-75">
-                        {action.hint}
-                      </span>
+                      <span className="mt-1 block text-xs opacity-75">{action.hint}</span>
                     )}
                   </button>
                 );

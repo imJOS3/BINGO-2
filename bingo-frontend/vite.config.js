@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
+import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,10 +15,20 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist', // Directorio de salida para la build de producción
+    outDir: "dist", // Directorio de salida para la build de producción
   },
-  base: '/', // Cambia este valor si sirves la app desde un subdirectorio, ejemplo: '/mi-app/'
+  base: "/", // Cambia este valor si sirves la app desde un subdirectorio, ejemplo: '/mi-app/'
   optimizeDeps: {
-    include: ['@fortawesome/fontawesome-free'], // Asegura que fontawesome se incluya correctamente
+    include: ["@fortawesome/fontawesome-free"], // Asegura que fontawesome se incluya correctamente
+  },
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.{js,jsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      include: ["src/utils/**"],
+      thresholds: { statements: 70, lines: 70 },
+    },
   },
 });

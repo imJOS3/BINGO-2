@@ -57,9 +57,7 @@ export default function FormSearchGame() {
         </button>
       </form>
 
-      {loading && (
-        <p className="mt-3 text-center text-sm text-white/70">Buscando partida...</p>
-      )}
+      {loading && <p className="mt-3 text-center text-sm text-white/70">Buscando partida...</p>}
       {error && searched && (
         <p className="mt-3 text-center text-sm text-[var(--bingo-amber)]">
           No se encontró esa partida
@@ -95,9 +93,7 @@ export default function FormSearchGame() {
       )}
 
       <AnimatePresence>
-        {selectedGame && (
-          <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />
-        )}
+        {selectedGame && <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />}
       </AnimatePresence>
     </motion.div>
   );

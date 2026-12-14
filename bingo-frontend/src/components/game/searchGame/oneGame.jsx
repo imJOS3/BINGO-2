@@ -81,9 +81,7 @@ export default function OneGame({ game, onClose }) {
         <p className="pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-bingo-felt/55">
           Ticket de mesa
         </p>
-        <h2 className="mt-1 pl-3 font-bingo text-3xl text-[var(--bingo-felt)]">
-          {game.game_name}
-        </h2>
+        <h2 className="mt-1 pl-3 font-bingo text-3xl text-[var(--bingo-felt)]">{game.game_name}</h2>
 
         <div className="mt-5 space-y-2 rounded-xl bg-white/50 p-4 text-sm pl-3">
           <p>
@@ -100,9 +98,7 @@ export default function OneGame({ game, onClose }) {
           </p>
           <p>
             <span className="font-semibold text-[var(--bingo-felt)]">Creada:</span>{" "}
-            {game.created_at
-              ? new Date(game.created_at).toLocaleDateString("es-ES")
-              : "—"}
+            {game.created_at ? new Date(game.created_at).toLocaleDateString("es-ES") : "—"}
           </p>
           {game.ended_at && (
             <p>
@@ -137,14 +133,12 @@ export default function OneGame({ game, onClose }) {
 
         {started && (
           <p className="mt-4 rounded-lg border-2 border-dashed border-bingo-felt/25 bg-white/40 px-3 py-2 text-sm text-[var(--bingo-ink)]">
-            La ronda ya empezó: entras a mirar y quedas en cola para jugar la
-            siguiente.
+            La ronda ya empezó: entras a mirar y quedas en cola para jugar la siguiente.
           </p>
         )}
         {betweenRounds && (
           <p className="mt-4 rounded-lg border-2 border-dashed border-bingo-felt/25 bg-white/40 px-3 py-2 text-sm text-[var(--bingo-ink)]">
-            La ronda terminó: entras a la mesa y juegas cuando el anfitrión abra
-            la siguiente.
+            La ronda terminó: entras a la mesa y juegas cuando el anfitrión abra la siguiente.
           </p>
         )}
 

@@ -15,12 +15,8 @@ function StatChip({ label, value, hint }) {
       <p className="min-h-[2em] text-[0.6rem] font-bold uppercase leading-tight tracking-wide text-bingo-felt/55">
         {label}
       </p>
-      <p className="mt-auto font-bingo text-lg leading-none text-[var(--bingo-felt)]">
-        {value}
-      </p>
-      <p className="mt-0.5 min-h-[0.85rem] text-[0.65rem] text-bingo-ink/50">
-        {hint || "\u00a0"}
-      </p>
+      <p className="mt-auto font-bingo text-lg leading-none text-[var(--bingo-felt)]">{value}</p>
+      <p className="mt-0.5 min-h-[0.85rem] text-[0.65rem] text-bingo-ink/50">{hint || "\u00a0"}</p>
     </div>
   );
 }
@@ -44,128 +40,109 @@ export default function CasinoStats({ onClose, docked = false }) {
   const maxLetter = Math.max(1, ...LETTERS.map((l) => live.letterCounts[l]));
 
   const body = (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              <StatChip label="Salidas" value={`${live.total}/75`} />
-              <StatChip label="Quedan" value={live.remaining} />
-              <StatChip
-                label="Columna caliente"
-                value={live.total ? live.hottestLetter : "—"}
-                hint={
-                  live.total
-                    ? `${live.letterCounts[live.hottestLetter]} bolas`
-                    : undefined
-                }
-              />
-              <StatChip
-                label="Columna fría"
-                value={live.total ? live.coldestLetter : "—"}
-                hint={
-                  live.total
-                    ? `${live.letterCounts[live.coldestLetter]} bolas`
-                    : undefined
-                }
-              />
-            </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2">
+        <StatChip label="Salidas" value={`${live.total}/75`} />
+        <StatChip label="Quedan" value={live.remaining} />
+        <StatChip
+          label="Columna caliente"
+          value={live.total ? live.hottestLetter : "—"}
+          hint={live.total ? `${live.letterCounts[live.hottestLetter]} bolas` : undefined}
+        />
+        <StatChip
+          label="Columna fría"
+          value={live.total ? live.coldestLetter : "—"}
+          hint={live.total ? `${live.letterCounts[live.coldestLetter]} bolas` : undefined}
+        />
+      </div>
 
-            <div>
-              <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
-                Últimos números
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {live.last.length ? (
-                  live.last.map((n) => <NumberPill key={n} number={n} />)
-                ) : (
-                  <p className="text-sm text-bingo-ink/55">Aún no sale ninguna bola.</p>
-                )}
+      <div>
+        <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
+          Últimos números
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {live.last.length ? (
+            live.last.map((n) => <NumberPill key={n} number={n} />)
+          ) : (
+            <p className="text-sm text-bingo-ink/55">Aún no sale ninguna bola.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <StatChip label="Pares" value={live.even} hint={`${live.odd} impares`} />
+        <StatChip label="Bajos 1-37" value={live.low} hint={`${live.high} altos`} />
+      </div>
+
+      <div>
+        <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
+          Por letra
+        </p>
+        <div className="space-y-1.5">
+          {LETTERS.map((letter) => (
+            <div key={letter} className="flex items-center gap-2">
+              <span
+                className="w-5 text-center text-xs font-bingo text-white"
+                style={{ color: LETTER_COLORS[letter] }}
+              >
+                {letter}
+              </span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-bingo-felt/10">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${(live.letterCounts[letter] / maxLetter) * 100}%`,
+                    background: LETTER_COLORS[letter],
+                  }}
+                />
               </div>
+              <span className="w-6 text-right text-xs font-bold text-bingo-ink/70">
+                {live.letterCounts[letter]}
+              </span>
             </div>
+          ))}
+        </div>
+      </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <StatChip label="Pares" value={live.even} hint={`${live.odd} impares`} />
-              <StatChip label="Bajos 1-37" value={live.low} hint={`${live.high} altos`} />
-            </div>
-
-            <div>
-              <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
-                Por letra
-              </p>
-              <div className="space-y-1.5">
-                {LETTERS.map((letter) => (
-                  <div key={letter} className="flex items-center gap-2">
-                    <span
-                      className="w-5 text-center text-xs font-bingo text-white"
-                      style={{ color: LETTER_COLORS[letter] }}
-                    >
-                      {letter}
-                    </span>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-bingo-felt/10">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${(live.letterCounts[letter] / maxLetter) * 100}%`,
-                          background: LETTER_COLORS[letter],
-                        }}
-                      />
-                    </div>
-                    <span className="w-6 text-right text-xs font-bold text-bingo-ink/70">
-                      {live.letterCounts[letter]}
-                    </span>
-                  </div>
+      <div>
+        <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
+          Tablero 1-75
+        </p>
+        <div className="grid grid-cols-5 gap-2">
+          {LETTERS.map((letter) => {
+            const [min, max] = LETTER_RANGES[letter];
+            const nums = [];
+            for (let n = min; n <= max; n++) nums.push(n);
+            return (
+              <div key={letter} className="flex flex-col items-center gap-1">
+                <span className="font-bingo text-xs" style={{ color: LETTER_COLORS[letter] }}>
+                  {letter}
+                </span>
+                {nums.map((n) => (
+                  <span
+                    key={n}
+                    className={`flex h-6 w-full items-center justify-center rounded text-[0.65rem] font-bold ${
+                      live.calledSet.has(n) ? "text-white" : "bg-white/40 text-bingo-ink/35"
+                    }`}
+                    style={
+                      live.calledSet.has(n) ? { background: LETTER_COLORS[letter] } : undefined
+                    }
+                  >
+                    {n}
+                  </span>
                 ))}
               </div>
-            </div>
-
-            <div>
-              <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-wide text-bingo-felt/55">
-                Tablero 1-75
-              </p>
-              <div className="grid grid-cols-5 gap-2">
-                {LETTERS.map((letter) => {
-                  const [min, max] = LETTER_RANGES[letter];
-                  const nums = [];
-                  for (let n = min; n <= max; n++) nums.push(n);
-                  return (
-                    <div key={letter} className="flex flex-col items-center gap-1">
-                      <span
-                        className="font-bingo text-xs"
-                        style={{ color: LETTER_COLORS[letter] }}
-                      >
-                        {letter}
-                      </span>
-                      {nums.map((n) => (
-                        <span
-                          key={n}
-                          className={`flex h-6 w-full items-center justify-center rounded text-[0.65rem] font-bold ${
-                            live.calledSet.has(n)
-                              ? "text-white"
-                              : "bg-white/40 text-bingo-ink/35"
-                          }`}
-                          style={
-                            live.calledSet.has(n)
-                              ? { background: LETTER_COLORS[letter] }
-                              : undefined
-                          }
-                        >
-                          {n}
-                        </span>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 
   if (docked) {
     return (
       <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#ece5dd] shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
-        <DockHeader
-          title="Estadísticas"
-          subtitle={`${live.total}/75 bolas`}
-          onClose={onClose}
-        />
+        <DockHeader title="Estadísticas" subtitle={`${live.total}/75 bolas`} onClose={onClose} />
         <div className="min-h-0 flex-1 overflow-y-auto p-3">{body}</div>
       </div>
     );

@@ -39,8 +39,7 @@ export default function SpectatorQueue({ gameId, roundOver = false }) {
                 key={called.number}
                 className="inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[0.65rem] font-bold text-white"
                 style={{
-                  background:
-                    LETTER_COLORS[called.letter || getBingoLetter(called.number)],
+                  background: LETTER_COLORS[called.letter || getBingoLetter(called.number)],
                 }}
               >
                 {called.number}

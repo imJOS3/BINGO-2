@@ -1,59 +1,70 @@
 const LETTERS = ["B", "I", "N", "G", "O"];
+const ROWS = [0, 1, 2, 3, 4];
 
-const isMarked = (selectedCard, selectedNumbers, letter, rowIdx) => {
-  if (letter === "N" && rowIdx === 2) return true; // FREE
-  const number = selectedCard?.numbers?.[letter]?.[rowIdx];
-  if (number == null) return false;
-  return !!selectedNumbers[`${letter}-${number}`];
-};
+const isFree = (letter, row) => letter === "N" && row === 2;
 
-const matchesPattern = (selectedCard, selectedNumbers, pattern) => {
-  if (!Array.isArray(pattern) || pattern.length !== 5) return false;
-  for (let r = 0; r < 5; r++) {
-    const row = pattern[r];
-    if (!Array.isArray(row) || row.length !== 5) return false;
-    for (let c = 0; c < 5; c++) {
-      if (!row[c]) continue;
-      if (!isMarked(selectedCard, selectedNumbers, LETTERS[c], r)) {
-        return false;
-      }
+const columnCells = (letter) => ROWS.map((row) => [letter, row]);
+
+const customCells = (pattern) => {
+  if (!Array.isArray(pattern)) return [];
+  const cells = [];
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 5; col++) {
+      if (pattern[row]?.[col]) cells.push([LETTERS[col], row]);
     }
   }
-  return pattern.some((row) => row.some(Boolean));
+  return cells;
 };
 
-/** Comprueba si el cartón cumple el modo de juego (game_mode_id 1–9). */
-export function checkBingoWin(selectedCard, selectedNumbers, gameModeId, winPattern) {
-  if (!selectedCard?.numbers) return false;
-
+/**
+ * Cells required by a win mode (1–9). Mirrors the server's
+ * `utils/bingoCard/winPattern.js#patternCells`: an empty or invalid custom
+ * pattern (mode 9) falls back to the full card.
+ */
+export const patternCells = (gameModeId, winPattern) => {
   const mode = Number(gameModeId) || 1;
 
-  if (mode === 9 && winPattern) {
-    return matchesPattern(selectedCard, selectedNumbers, winPattern);
+  if (mode === 9) {
+    const cells = customCells(winPattern);
+    if (cells.length) return cells;
   }
 
   switch (mode) {
-    case 2: // Right Diagonal
-      return LETTERS.every((letter, i) => isMarked(selectedCard, selectedNumbers, letter, i));
-    case 3: // Left Diagonal
-      return LETTERS.every((letter, i) => isMarked(selectedCard, selectedNumbers, letter, 4 - i));
-    case 4: // Column B
-      return [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, "B", row));
-    case 5: // Column I
-      return [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, "I", row));
-    case 6: // Column N
-      return [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, "N", row));
-    case 7: // Column G
-      return [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, "G", row));
-    case 8: // Column O
-      return [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, "O", row));
-    case 1: // Full Card
-    case 9: // Custom sin patrón → cartón completo
+    case 2:
+      return LETTERS.map((letter, i) => [letter, i]);
+    case 3:
+      return LETTERS.map((letter, i) => [letter, 4 - i]);
+    case 4:
+      return columnCells("B");
+    case 5:
+      return columnCells("I");
+    case 6:
+      return columnCells("N");
+    case 7:
+      return columnCells("G");
+    case 8:
+      return columnCells("O");
     default:
-      return LETTERS.every((letter) =>
-        [0, 1, 2, 3, 4].every((row) => isMarked(selectedCard, selectedNumbers, letter, row))
-      );
+      return LETTERS.flatMap(columnCells);
   }
+};
+
+const isMarked = (selectedCard, selectedNumbers, letter, row) => {
+  if (isFree(letter, row)) return true;
+  const number = selectedCard?.numbers?.[letter]?.[row];
+  if (number == null) return false;
+  return Boolean(selectedNumbers?.[`${letter}-${number}`]);
+};
+
+/**
+ * Client-side hint: does the card's marks cover the round's figure?
+ * The server is the authority and judges against called balls, not marks.
+ */
+export function checkBingoWin(selectedCard, selectedNumbers, gameModeId, winPattern) {
+  if (!selectedCard?.numbers) return false;
+  return patternCells(gameModeId, winPattern).every(([letter, row]) =>
+    isMarked(selectedCard, selectedNumbers, letter, row)
+  );
 }
 
 export const GAME_MODE_UI = {

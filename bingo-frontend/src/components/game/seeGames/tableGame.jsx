@@ -27,9 +27,7 @@ const STATUS = {
 export default function TableGames() {
   const { games, fetchGames, loading, error, dropGame } = useGameStore();
   const [selectedGame, setSelectedGame] = useState(null);
-  const [emptyBalls] = useState(() =>
-    generateRandomBingoBalls(5, { keepLetterOrder: true })
-  );
+  const [emptyBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
 
   useEffect(() => {
     fetchGames();
@@ -103,10 +101,18 @@ export default function TableGames() {
           <p className="text-sm text-white/70">Cargando mesas...</p>
         </div>
       )}
-      {error && (
-        <p className="py-12 text-center text-[var(--bingo-amber)]">
-          Error al cargar las partidas
-        </p>
+      {error && !loading && (
+        <div className="flex flex-col items-center gap-3 py-12 text-center" role="alert">
+          <p className="text-[var(--bingo-amber)]">No pudimos cargar las mesas.</p>
+          <p className="text-sm text-white/65">Revisa tu conexión e inténtalo otra vez.</p>
+          <button
+            type="button"
+            onClick={() => fetchGames()}
+            className="rounded-xl bg-[var(--bingo-amber)] px-4 py-2 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
+          >
+            Reintentar
+          </button>
+        </div>
       )}
 
       {!loading && !error && liveGames.length === 0 && (
@@ -203,23 +209,17 @@ export default function TableGames() {
                     {game.online_count ?? game.user_count ?? 0} jugadores
                   </span>
                   <span>
-                    {game.created_at
-                      ? new Date(game.created_at).toLocaleDateString("es-ES")
-                      : "—"}
+                    {game.created_at ? new Date(game.created_at).toLocaleDateString("es-ES") : "—"}
                   </span>
                 </span>
-                <span className="font-bingo text-sm text-[var(--bingo-red)]">
-                  Entrar →
-                </span>
+                <span className="font-bingo text-sm text-[var(--bingo-red)]">Entrar →</span>
               </div>
             </motion.button>
           );
         })}
       </div>
 
-      {selectedGame && (
-        <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />
-      )}
+      {selectedGame && <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />}
     </section>
   );
 }

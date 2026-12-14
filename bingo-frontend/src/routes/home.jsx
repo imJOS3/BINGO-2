@@ -6,7 +6,7 @@ import BingoCard from "../components/home/BingoCard";
 import { generateBingoCard, getBallVariants, generateBingoBall } from "../utils/bingoUtils";
 
 export default function Home() {
-  const [bingoCard, setBingoCard] = useState(generateBingoCard());
+  const [bingoCard] = useState(generateBingoCard());
   const [currentBall, setCurrentBall] = useState(null);
   const [ballStage, setBallStage] = useState("entering");
   const [usedNumbers, setUsedNumbers] = useState(new Set());
@@ -52,11 +52,7 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
         >
-          <TubeBingo
-            currentBall={currentBall}
-            ballStage={ballStage}
-            ballVariants={ballVariants}
-          />
+          <TubeBingo currentBall={currentBall} ballStage={ballStage} ballVariants={ballVariants} />
         </motion.div>
 
         <div className="grid flex-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">

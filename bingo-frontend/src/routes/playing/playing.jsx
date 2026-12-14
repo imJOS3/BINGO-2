@@ -11,6 +11,7 @@ import {
   ChartIcon,
   ChatIcon,
   MenuIcon,
+  SoundIcon,
   UsersIcon,
 } from "../../components/game/scenery/gameData/icons";
 import { getModeLabel } from "../../components/game/create/ModePatternPicker";
@@ -30,6 +31,8 @@ import TableToasts from "../../components/game/TableToasts";
 import SpectatorQueue from "../../components/game/scenery/cardBingo/SpectatorQueue";
 import ConsolationRoulette from "../../components/game/scenery/cardBingo/ConsolationRoulette";
 import JoinKeyGate from "../../components/game/searchGame/JoinKeyGate";
+import useSoundStore from "../../../store/soundStore";
+import { playSound, unlockAudio } from "../../utils/sound";
 
 export default function Playing({ id }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -51,13 +54,8 @@ export default function Playing({ id }) {
     clearWinner,
     applyRestart,
   } = useGameStore();
-  const {
-    calledNumbers,
-    prepareForGame,
-    loadCalledNumbers,
-    startNewRound,
-    applyCalledNumber,
-  } = useCalledNumbersStore();
+  const { calledNumbers, prepareForGame, loadCalledNumbers, startNewRound, applyCalledNumber } =
+    useCalledNumbersStore();
   const { userInfo } = useAuthStore();
   const onlineCount = usePresenceStore((s) => s.onlineCount);
   const seatedCount = Math.max(onlineCount, userInfo?.id ? 1 : 0);
@@ -65,8 +63,22 @@ export default function Playing({ id }) {
   const spectatorGameId = useUsersGame((s) => s.spectatorGameId);
   const setSpectatorSeat = useUsersGame((s) => s.setSpectatorSeat);
   const setEliminatedSeat = useUsersGame((s) => s.setEliminatedSeat);
-  const inQueue =
-    spectatorGameId != null && String(spectatorGameId) === String(gameId);
+  const inQueue = spectatorGameId != null && String(spectatorGameId) === String(gameId);
+  const muted = useSoundStore((s) => s.muted);
+  const toggleMuted = useSoundStore((s) => s.toggleMuted);
+  const isMe = (uid) => userInfo?.id != null && uid != null && String(uid) === String(userInfo.id);
+  const playUnlessMuted = (name) => playSound(name, { muted: useSoundStore.getState().muted });
+
+  // Browsers keep audio suspended until the first user gesture on the page.
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     if (gameId) {
@@ -110,7 +122,10 @@ export default function Playing({ id }) {
 
     socket.on("gameWon", (payload) => {
       if (String(payload.gameId) !== String(gameId)) return;
-      if (payload.winner) setWinner(payload.winner);
+      if (payload.winner) {
+        setWinner(payload.winner);
+        playUnlessMuted(isMe(payload.winner.id) ? "winner" : "bingo");
+      }
       if (payload.game) setSelectedGame(payload.game);
       setStayAtTable(false);
       seatIfPromoted(payload);
@@ -139,10 +154,7 @@ export default function Playing({ id }) {
 
     socket.on("playerEliminated", (payload) => {
       if (String(payload.gameId) !== String(gameId)) return;
-      if (
-        userInfo?.id != null &&
-        String(payload.userId) === String(userInfo.id)
-      ) {
+      if (userInfo?.id != null && String(payload.userId) === String(userInfo.id)) {
         setEliminatedSeat(gameId);
       }
     });
@@ -151,14 +163,13 @@ export default function Playing({ id }) {
       if (!payload?.number) return;
       if (String(payload.gameId) !== String(gameId)) return;
       applyCalledNumber(gameId, payload.number, payload.letter);
+      playUnlessMuted("ball");
     });
 
     socket.on("spectatorsPromoted", (payload) => {
       if (String(payload?.gameId) !== String(gameId)) return;
       if (!userInfo?.id) return;
-      const mine = (payload.userIds || []).some(
-        (uid) => String(uid) === String(userInfo.id)
-      );
+      const mine = (payload.userIds || []).some((uid) => String(uid) === String(userInfo.id));
       if (mine) {
         setSpectatorSeat(null);
         void ensureSeat(gameId, userInfo.id);
@@ -194,10 +205,7 @@ export default function Playing({ id }) {
   const winnerName = winner?.nickname || selectedGame?.winner_nickname;
   const winnerId = winner?.id ?? selectedGame?.winner_id;
   const showWinnerModal = winnerName && !rafflePayload && !stayAtTable;
-  const iWon =
-    userInfo?.id != null &&
-    winnerId != null &&
-    String(userInfo.id) === String(winnerId);
+  const iWon = userInfo?.id != null && winnerId != null && String(userInfo.id) === String(winnerId);
   const isHost =
     userInfo?.id != null &&
     selectedGame?.creator_id != null &&
@@ -245,9 +253,7 @@ export default function Playing({ id }) {
           >
             <UsersIcon size={16} className="text-[#3ecf8e]" />
             <span className="flex-1 text-sm font-bold text-white">Jugadores</span>
-            <span className="font-bingo text-sm text-[var(--bingo-amber)]">
-              {seatedCount}
-            </span>
+            <span className="font-bingo text-sm text-[var(--bingo-amber)]">{seatedCount}</span>
           </button>
 
           <button
@@ -277,8 +283,21 @@ export default function Playing({ id }) {
 
           <button
             type="button"
+            title={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-pressed={muted}
+            className="mt-auto flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-left transition hover:bg-white/20"
+            onClick={toggleMuted}
+          >
+            <SoundIcon size={16} muted={muted} className="text-white/85" />
+            <span className="flex-1 text-sm font-bold text-white">
+              {muted ? "Sin sonido" : "Sonido"}
+            </span>
+          </button>
+
+          <button
+            type="button"
             title="Opciones de la partida"
-            className="mt-auto flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--bingo-amber)] px-3 py-2.5 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--bingo-amber)] px-3 py-2.5 font-bingo text-sm text-[var(--bingo-ink)] shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:brightness-110"
             onClick={() => setIsMenuOpen(true)}
           >
             <MenuIcon size={16} />
@@ -302,39 +321,22 @@ export default function Playing({ id }) {
               <p className="rounded-xl bg-white/10 px-4 py-6 text-center text-sm text-white/75">
                 Buscando tu lugar en la mesa...
               </p>
-              ) : inQueue ? (
-                <SpectatorQueue gameId={gameId} roundOver={!!winnerName} />
-              ) : (
-              <BingoCardPlaying
-                key={selectedGame?.started_at || gameId}
-                gameId={gameId}
-              />
+            ) : inQueue ? (
+              <SpectatorQueue gameId={gameId} roundOver={!!winnerName} />
+            ) : (
+              <BingoCardPlaying key={selectedGame?.started_at || gameId} gameId={gameId} />
             )}
           </motion.div>
         </main>
 
         <SideDrawer open={!!openPanel} onClose={closePanel}>
-          {openPanel === "chat" && (
-            <Chat
-              isOpen
-              toggleChat={closePanel}
-              gameId={gameId}
-              docked
-            />
-          )}
-          {openPanel === "players" && (
-            <GamePlayers docked onClose={closePanel} />
-          )}
-          {openPanel === "stats" && (
-            <CasinoStats docked onClose={closePanel} />
-          )}
+          {openPanel === "chat" && <Chat isOpen toggleChat={closePanel} gameId={gameId} docked />}
+          {openPanel === "players" && <GamePlayers docked onClose={closePanel} />}
+          {openPanel === "stats" && <CasinoStats docked onClose={closePanel} />}
         </SideDrawer>
 
         <aside className="h-full w-[5rem] shrink-0 sm:w-[6.5rem] lg:w-[8rem]">
-          <WrapperStructureBall
-            gameId={gameId}
-            roundKey={selectedGame?.started_at}
-          />
+          <WrapperStructureBall gameId={gameId} roundKey={selectedGame?.started_at} />
         </aside>
       </div>
 
@@ -355,6 +357,16 @@ export default function Playing({ id }) {
           </button>
           <button
             type="button"
+            title={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+            aria-pressed={muted}
+            className="flex items-center rounded-xl border border-white/25 bg-black/65 px-2.5 py-2.5 text-white backdrop-blur-sm"
+            onClick={toggleMuted}
+          >
+            <SoundIcon size={17} muted={muted} />
+          </button>
+          <button
+            type="button"
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold backdrop-blur-sm ${
               openPanel === "players"
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
@@ -372,10 +384,11 @@ export default function Playing({ id }) {
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
                 : "border-white/25 bg-black/65 text-white"
             }`}
+            aria-label="Tablero"
             onClick={() => togglePanel("stats")}
           >
             <BoardIcon size={17} className="text-sky-300" />
-            Tablero
+            <span className="hidden min-[400px]:inline">Tablero</span>
           </button>
           <button
             type="button"
@@ -384,10 +397,11 @@ export default function Playing({ id }) {
                 ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)]/25 text-white"
                 : "border-white/25 bg-black/65 text-white"
             }`}
+            aria-label="Chat"
             onClick={() => togglePanel("chat")}
           >
             <ChatIcon size={17} className="text-[var(--bingo-amber)]" />
-            Chat
+            <span className="hidden min-[400px]:inline">Chat</span>
             {unreadChat > 0 && (
               <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--bingo-red)] px-1 text-[0.6rem] font-bold">
                 {unreadChat > 9 ? "9+" : unreadChat}
@@ -399,10 +413,7 @@ export default function Playing({ id }) {
 
       <WrapperSetting isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       {needsKey && selectedGame?.is_public === false && (
-        <JoinKeyGate
-          game={selectedGame}
-          onJoined={() => setNeedsKey(false)}
-        />
+        <JoinKeyGate game={selectedGame} onJoined={() => setNeedsKey(false)} />
       )}
       <TableToasts
         gameId={gameId}
@@ -418,7 +429,10 @@ export default function Playing({ id }) {
         <ConsolationRoulette
           payload={rafflePayload}
           onDone={() => {
-            if (rafflePayload.winner) setWinner(rafflePayload.winner);
+            if (rafflePayload.winner) {
+              setWinner(rafflePayload.winner);
+              playUnlessMuted(isMe(rafflePayload.winner.id) ? "winner" : "bingo");
+            }
             if (rafflePayload.game) setSelectedGame(rafflePayload.game);
             setEndedByRaffle(true);
             setRafflePayload(null);
@@ -447,9 +461,7 @@ export default function Playing({ id }) {
             </h2>
             <p className="mt-3 text-lg text-[var(--bingo-ink)]">
               {endedByRaffle ? "Ganador del sorteo: " : "Ganador: "}
-              <span className="font-bingo text-[var(--bingo-felt)]">
-                {winnerName}
-              </span>
+              <span className="font-bingo text-[var(--bingo-felt)]">{winnerName}</span>
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2 text-left">
@@ -472,8 +484,7 @@ export default function Playing({ id }) {
             </div>
 
             <p className="mt-4 text-sm text-bingo-ink/60">
-              La mesa sigue abierta: puede entrar gente y quienes estaban en cola
-              ya tienen silla.
+              La mesa sigue abierta: puede entrar gente y quienes estaban en cola ya tienen silla.
             </p>
             <button
               type="button"
@@ -506,10 +517,7 @@ export default function Playing({ id }) {
         </div>
       )}
       {showRestart && selectedGame && (
-        <RestartRoundModal
-          game={selectedGame}
-          onClose={() => setShowRestart(false)}
-        />
+        <RestartRoundModal game={selectedGame} onClose={() => setShowRestart(false)} />
       )}
     </div>
   );

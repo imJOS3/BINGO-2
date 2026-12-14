@@ -70,7 +70,7 @@ export default function ConsolationRoulette({ payload, onDone }) {
 
   const winnerId = payload?.winner?.id;
   const winnerWedge = wedges.find((w) => String(w.userId) === String(winnerId));
-  const spinTo = winnerWedge ? -(winnerWedge.mid) - 1440 : -1080;
+  const spinTo = winnerWedge ? -winnerWedge.mid - 1440 : -1080;
 
   useEffect(() => {
     if (!payload?.winner) {
@@ -95,9 +95,7 @@ export default function ConsolationRoulette({ payload, onDone }) {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-bingo-felt/55">
             Se acabó el tiempo
           </p>
-          <h2 className="mt-2 font-bingo text-3xl text-[var(--bingo-ink)]">
-            Nadie ganó el sorteo
-          </h2>
+          <h2 className="mt-2 font-bingo text-3xl text-[var(--bingo-ink)]">Nadie ganó el sorteo</h2>
           <p className="mt-3 text-sm text-bingo-ink/65">
             No hubo papeletas en la ruleta de consolación.
           </p>
@@ -116,9 +114,7 @@ export default function ConsolationRoulette({ payload, onDone }) {
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-bingo-felt/55">
           Se acabó el tiempo
         </p>
-        <h2 className="mt-1 font-bingo text-3xl text-[var(--bingo-red)]">
-          Ruleta de consolación
-        </h2>
+        <h2 className="mt-1 font-bingo text-3xl text-[var(--bingo-red)]">Ruleta de consolación</h2>
         <p className="mt-2 text-sm text-bingo-ink/65">
           Más fichas = más papeletas = sector más grande.
         </p>
@@ -200,8 +196,7 @@ export default function ConsolationRoulette({ payload, onDone }) {
               {payload.winner.nickname}
             </p>
             <p className="text-sm text-bingo-ink/60">
-              {payload.winner.tickets}{" "}
-              {payload.winner.tickets === 1 ? "papeleta" : "papeletas"}
+              {payload.winner.tickets} {payload.winner.tickets === 1 ? "papeleta" : "papeletas"}
             </p>
           </motion.div>
         )}
@@ -213,10 +208,7 @@ export default function ConsolationRoulette({ payload, onDone }) {
               className="flex items-center justify-between gap-2 rounded-lg bg-white/50 px-2.5 py-1.5"
             >
               <span className="flex min-w-0 items-center gap-2 font-semibold text-[var(--bingo-ink)]">
-                <span
-                  className="h-3 w-3 shrink-0 rounded-full"
-                  style={{ background: p.color }}
-                />
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: p.color }} />
                 <span className="truncate">{p.nickname}</span>
               </span>
               <span className="shrink-0 font-bingo text-[var(--bingo-felt)]">

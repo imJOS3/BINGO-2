@@ -13,9 +13,7 @@ import ModePatternPicker, {
 import JoiningOverlay from "../JoiningOverlay";
 import { backdropClose } from "../../../utils/modal";
 
-const gameModeMapping = Object.fromEntries(
-  MODE_PATTERNS.map((m) => [m.key, m.id])
-);
+const gameModeMapping = Object.fromEntries(MODE_PATTERNS.map((m) => [m.key, m.id]));
 
 export default function CreateGameModal({ onClose }) {
   const [gameName, setGameName] = useState("");
@@ -67,8 +65,7 @@ export default function CreateGameModal({ onClose }) {
       is_public: isPublic,
       join_key: isPublic ? undefined : joinKey.trim(),
       creator_id: creatorId,
-      win_pattern:
-        modeId === 9 ? clonePattern(customCells) : null,
+      win_pattern: modeId === 9 ? clonePattern(customCells) : null,
     };
 
     setSubmitting(true);
@@ -106,157 +103,155 @@ export default function CreateGameModal({ onClose }) {
       >
         <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-3 rounded-l-2xl bg-[var(--bingo-amber)]" />
         <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-5 pl-6 sm:p-6 sm:pl-7">
-        <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-bingo-amber/20" />
-        <h2 className="relative font-bingo text-2xl text-[var(--bingo-felt)]">
-          Nueva partida
-        </h2>
-        <p className="relative mb-5 text-sm text-bingo-ink/65">
-          Configura tu mesa y elige el patrón ganador
-        </p>
+          <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-bingo-amber/20" />
+          <h2 className="relative font-bingo text-2xl text-[var(--bingo-felt)]">Nueva partida</h2>
+          <p className="relative mb-5 text-sm text-bingo-ink/65">
+            Configura tu mesa y elige el patrón ganador
+          </p>
 
-        <form onSubmit={handleSubmit} className="relative space-y-5 overflow-x-hidden">
-          <div>
-            <label
-              className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
-              htmlFor="gameName"
-            >
-              Nombre
-            </label>
-            <input
-              id="gameName"
-              type="text"
-              value={gameName}
-              onChange={(e) => setGameName(e.target.value)}
-              className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
-              required
-            />
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]">
-              Modo de juego
-            </p>
-            <ModePatternPicker
-              value={gameMode}
-              onChange={setGameMode}
-              customCells={customCells}
-              onCustomCellsChange={setCustomCells}
-            />
-          </div>
-
-          <div>
-            <label
-              className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
-              htmlFor="gameTime"
-            >
-              Tiempo (minutos)
-            </label>
-            <select
-              id="gameTime"
-              value={gameTime}
-              onChange={(e) => setGameTime(Number(e.target.value))}
-              className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
-            >
-              {[3, 4, 5, 6].map((time) => (
-                <option key={time} value={time}>
-                  {time} minutos
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]">
-              Visibilidad
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setIsPublic(true)}
-                className={`rounded-xl border-2 px-3 py-3 text-left transition ${
-                  isPublic
-                    ? "border-[var(--bingo-felt)] bg-[var(--bingo-felt)] text-white shadow-[3px_3px_0_#062820]"
-                    : "border-bingo-felt/20 bg-white/50 text-[var(--bingo-felt)] hover:bg-white/80"
-                }`}
+          <form onSubmit={handleSubmit} className="relative space-y-5 overflow-x-hidden">
+            <div>
+              <label
+                className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
+                htmlFor="gameName"
               >
-                <span className="block font-bingo text-sm leading-none">Pública</span>
-                <span
-                  className={`mt-1 block text-[0.7rem] leading-snug ${
-                    isPublic ? "text-white/80" : "text-bingo-ink/55"
+                Nombre
+              </label>
+              <input
+                id="gameName"
+                type="text"
+                value={gameName}
+                onChange={(e) => setGameName(e.target.value)}
+                className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
+                required
+              />
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]">
+                Modo de juego
+              </p>
+              <ModePatternPicker
+                value={gameMode}
+                onChange={setGameMode}
+                customCells={customCells}
+                onCustomCellsChange={setCustomCells}
+              />
+            </div>
+
+            <div>
+              <label
+                className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
+                htmlFor="gameTime"
+              >
+                Tiempo (minutos)
+              </label>
+              <select
+                id="gameTime"
+                value={gameTime}
+                onChange={(e) => setGameTime(Number(e.target.value))}
+                className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
+              >
+                {[3, 4, 5, 6].map((time) => (
+                  <option key={time} value={time}>
+                    {time} minutos
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]">
+                Visibilidad
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(true)}
+                  className={`rounded-xl border-2 px-3 py-3 text-left transition ${
+                    isPublic
+                      ? "border-[var(--bingo-felt)] bg-[var(--bingo-felt)] text-white shadow-[3px_3px_0_#062820]"
+                      : "border-bingo-felt/20 bg-white/50 text-[var(--bingo-felt)] hover:bg-white/80"
                   }`}
                 >
-                  Visible, entra cualquiera
-                </span>
+                  <span className="block font-bingo text-sm leading-none">Pública</span>
+                  <span
+                    className={`mt-1 block text-[0.7rem] leading-snug ${
+                      isPublic ? "text-white/80" : "text-bingo-ink/55"
+                    }`}
+                  >
+                    Visible, entra cualquiera
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPublic(false)}
+                  className={`rounded-xl border-2 px-3 py-3 text-left transition ${
+                    !isPublic
+                      ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)] text-[var(--bingo-ink)] shadow-[3px_3px_0_#9a7510]"
+                      : "border-bingo-felt/20 bg-white/50 text-[var(--bingo-felt)] hover:bg-white/80"
+                  }`}
+                >
+                  <span className="block font-bingo text-sm leading-none">Privada</span>
+                  <span
+                    className={`mt-1 block text-[0.7rem] leading-snug ${
+                      !isPublic ? "text-bingo-ink/70" : "text-bingo-ink/55"
+                    }`}
+                  >
+                    Visible, pide tu clave
+                  </span>
+                </button>
+              </div>
+              {!isPublic && (
+                <div className="mt-3">
+                  <label
+                    className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
+                    htmlFor="joinKey"
+                  >
+                    Clave de entrada
+                  </label>
+                  <input
+                    id="joinKey"
+                    type="text"
+                    value={joinKey}
+                    onChange={(e) => setJoinKey(e.target.value)}
+                    minLength={4}
+                    maxLength={20}
+                    placeholder="Ej: bingo2026"
+                    className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
+                    required
+                  />
+                  <p className="mt-1.5 text-xs text-bingo-ink/65">
+                    Quien vea la mesa necesitará esta clave para entrar.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {formError && (
+              <p className="rounded-lg bg-bingo-red/10 px-3 py-2 text-center text-sm font-medium text-[var(--bingo-red)]">
+                {formError}
+              </p>
+            )}
+
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitting}
+                className="rounded-xl border-2 border-bingo-felt/30 px-5 py-2.5 font-semibold text-[var(--bingo-felt)] transition hover:bg-white/40 disabled:opacity-60"
+              >
+                Cancelar
               </button>
               <button
-                type="button"
-                onClick={() => setIsPublic(false)}
-                className={`rounded-xl border-2 px-3 py-3 text-left transition ${
-                  !isPublic
-                    ? "border-[var(--bingo-amber)] bg-[var(--bingo-amber)] text-[var(--bingo-ink)] shadow-[3px_3px_0_#9a7510]"
-                    : "border-bingo-felt/20 bg-white/50 text-[var(--bingo-felt)] hover:bg-white/80"
-                }`}
+                type="submit"
+                disabled={submitting}
+                className="rounded-xl bg-[var(--bingo-red)] px-5 py-2.5 font-bingo text-sm text-white shadow-[3px_3px_0_#7a1c1c] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-80"
               >
-                <span className="block font-bingo text-sm leading-none">Privada</span>
-                <span
-                  className={`mt-1 block text-[0.7rem] leading-snug ${
-                    !isPublic ? "text-bingo-ink/70" : "text-bingo-ink/55"
-                  }`}
-                >
-                  Visible, pide tu clave
-                </span>
+                {submitting ? "Abriendo tu mesa..." : "Crear mesa"}
               </button>
             </div>
-            {!isPublic && (
-              <div className="mt-3">
-                <label
-                  className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--bingo-felt)]"
-                  htmlFor="joinKey"
-                >
-                  Clave de entrada
-                </label>
-                <input
-                  id="joinKey"
-                  type="text"
-                  value={joinKey}
-                  onChange={(e) => setJoinKey(e.target.value)}
-                  minLength={4}
-                  maxLength={20}
-                  placeholder="Ej: bingo2026"
-                  className="w-full rounded-xl border-2 border-bingo-felt/15 bg-white/70 px-3 py-2.5 outline-none focus:border-[var(--bingo-felt)]"
-                  required
-                />
-                <p className="mt-1.5 text-xs text-bingo-ink/65">
-                  Quien vea la mesa necesitará esta clave para entrar.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {formError && (
-            <p className="rounded-lg bg-bingo-red/10 px-3 py-2 text-center text-sm font-medium text-[var(--bingo-red)]">
-              {formError}
-            </p>
-          )}
-
-          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-xl border-2 border-bingo-felt/30 px-5 py-2.5 font-semibold text-[var(--bingo-felt)] transition hover:bg-white/40 disabled:opacity-60"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-[var(--bingo-red)] px-5 py-2.5 font-bingo text-sm text-white shadow-[3px_3px_0_#7a1c1c] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-80"
-            >
-              {submitting ? "Abriendo tu mesa..." : "Crear mesa"}
-            </button>
-          </div>
-        </form>
+          </form>
         </div>
         {submitting && (
           <JoiningOverlay

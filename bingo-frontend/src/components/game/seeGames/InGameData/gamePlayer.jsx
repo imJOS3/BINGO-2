@@ -26,11 +26,9 @@ export default function GamePlayers({ onClose, docked = false }) {
     .map((player) => {
       const nick = player.User?.nickname || player.nickname || "Jugador";
       const playerId = player.user_id || player.User?.id;
-      const isMe =
-        userInfo?.id != null && String(playerId) === String(userInfo.id);
+      const isMe = userInfo?.id != null && String(playerId) === String(userInfo.id);
       const isHost =
-        selectedGame?.creator_id != null &&
-        String(playerId) === String(selectedGame.creator_id);
+        selectedGame?.creator_id != null && String(playerId) === String(selectedGame.creator_id);
       const status = isMe
         ? byUser[String(playerId)] || player.presence || "online"
         : byUser[String(playerId)] || player.presence || "disconnected";
@@ -54,6 +52,8 @@ export default function GamePlayers({ onClose, docked = false }) {
 
       {loading ? (
         <p className="mt-4 text-sm text-bingo-ink/65">Cargando...</p>
+      ) : rows.length === 0 ? (
+        <p className="mt-4 text-sm text-bingo-ink/65">Todavía no hay nadie sentado en la mesa.</p>
       ) : (
         <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
           {rows.map((row) => {
@@ -89,9 +89,7 @@ export default function GamePlayers({ onClose, docked = false }) {
               </li>
             );
           })}
-          {!rows.length && (
-            <li className="text-sm text-bingo-ink/60">Aún no hay jugadores.</li>
-          )}
+          {!rows.length && <li className="text-sm text-bingo-ink/60">Aún no hay jugadores.</li>}
         </ul>
       )}
     </>

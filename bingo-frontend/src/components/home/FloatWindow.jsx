@@ -131,19 +131,11 @@ export default function FloatWindow() {
                   </div>
                   <p className="mt-1 text-center text-xs text-bingo-ink/55">
                     Al entrar aceptas los{" "}
-                    <button
-                      type="button"
-                      onClick={() => route("/terms")}
-                      className="underline"
-                    >
+                    <button type="button" onClick={() => route("/terms")} className="underline">
                       Términos
                     </button>{" "}
                     y la{" "}
-                    <button
-                      type="button"
-                      onClick={() => route("/privacy")}
-                      className="underline"
-                    >
+                    <button type="button" onClick={() => route("/privacy")} className="underline">
                       Privacidad
                     </button>
                     .
@@ -164,10 +156,7 @@ export default function FloatWindow() {
 
           {view === "register" && (
             <motion.div key="register" {...panelMotion}>
-              <Register
-                onBack={() => setView("menu")}
-                onSwitchToLogin={() => setView("login")}
-              />
+              <Register onBack={() => setView("menu")} onSwitchToLogin={() => setView("login")} />
             </motion.div>
           )}
         </AnimatePresence>

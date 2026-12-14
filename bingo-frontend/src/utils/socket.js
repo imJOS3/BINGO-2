@@ -11,6 +11,8 @@ export function socketOptions(extra = {}) {
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 800,
+    // The server reads the player's identity from this JWT, not from event payloads.
+    auth: (cb) => cb({ token: localStorage.getItem("authToken") }),
     ...extra,
   };
 }

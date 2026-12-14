@@ -32,8 +32,7 @@ export default function TableGameData() {
     selectedGame.creator_id != null &&
     String(userInfo.id) === String(selectedGame.creator_id);
   const modeLabel = getModeLabel(selectedGame.game_mode_id);
-  const statusLabel =
-    STATUS_LABEL[selectedGame.game_status] || selectedGame.game_status;
+  const statusLabel = STATUS_LABEL[selectedGame.game_status] || selectedGame.game_status;
 
   const copyCode = async () => {
     if (!selectedGame.room_code) return;
@@ -83,10 +82,10 @@ export default function TableGameData() {
           <h2 className="truncate font-bingo text-lg leading-none text-[var(--bingo-felt)] sm:text-2xl">
             {selectedGame.game_name || "Partida"}
           </h2>
-          <p className={`mt-1 truncate text-[0.7rem] font-semibold text-bingo-felt/60 md:hidden ${open ? "hidden" : ""}`}>
-            {[selectedGame.room_code, statusLabel, modeLabel]
-              .filter(Boolean)
-              .join(" · ")}
+          <p
+            className={`mt-1 truncate text-[0.7rem] font-semibold text-bingo-felt/60 md:hidden ${open ? "hidden" : ""}`}
+          >
+            {[selectedGame.room_code, statusLabel, modeLabel].filter(Boolean).join(" · ")}
           </p>
         </div>
         <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-lg border border-bingo-felt/20 bg-bingo-felt/8 px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[var(--bingo-felt)] md:hidden">
@@ -95,10 +94,7 @@ export default function TableGameData() {
         </span>
       </button>
 
-      <div
-        id="table-game-details"
-        className={`mt-2 ${open ? "block" : "hidden"} md:block`}
-      >
+      <div id="table-game-details" className={`mt-2 ${open ? "block" : "hidden"} md:block`}>
         <div className="flex items-start gap-2 sm:items-center sm:gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap gap-1.5">
@@ -119,10 +115,7 @@ export default function TableGameData() {
                     </span>
                   </button>
                 ) : (
-                  <div
-                    key={chip.label}
-                    className="rounded-md bg-bingo-felt/8 px-2 py-1"
-                  >
+                  <div key={chip.label} className="rounded-md bg-bingo-felt/8 px-2 py-1">
                     <span className="block text-[0.55rem] font-bold uppercase tracking-wide text-bingo-felt/55">
                       {chip.label}
                     </span>

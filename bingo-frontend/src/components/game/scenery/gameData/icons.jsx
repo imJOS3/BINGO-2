@@ -64,11 +64,7 @@ export function TargetIcon({ size = 18, className = "" }) {
 export function ChevronIcon({ size = 18, className = "", down = true }) {
   return (
     <svg width={size} height={size} className={className} {...base}>
-      {down ? (
-        <path d="M6 9l6 6 6-6" />
-      ) : (
-        <path d="M6 15l6-6 6 6" />
-      )}
+      {down ? <path d="M6 9l6 6 6-6" /> : <path d="M6 15l6-6 6 6" />}
     </svg>
   );
 }
@@ -78,6 +74,19 @@ export function ChatIcon({ size = 18, className = "" }) {
     <svg width={size} height={size} className={className} {...base}>
       <path d="M8 18.5 4.8 21V18.5H7.2A7.2 7.2 0 1 1 16.8 8.4 7.2 7.2 0 0 1 8 18.5Z" />
       <path d="M8.2 9.6h7.2M8.2 13h4.8" />
+    </svg>
+  );
+}
+
+export function SoundIcon({ size = 18, className = "", muted = false }) {
+  return (
+    <svg width={size} height={size} className={className} {...base}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      {muted ? (
+        <path d="M16 9.5l5 5M21 9.5l-5 5" />
+      ) : (
+        <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+      )}
     </svg>
   );
 }

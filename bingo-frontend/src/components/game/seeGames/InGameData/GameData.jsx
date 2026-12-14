@@ -93,9 +93,7 @@ export default function GameData() {
   ) : (
     <div className="w-full rounded-xl border border-dashed border-white/30 bg-black/20 px-4 py-2.5 text-center">
       <p className="font-bingo text-base text-white">Esperando al host</p>
-      <p className="text-xs text-white/65">
-        La partida arranca cuando el anfitrión pulse Empezar.
-      </p>
+      <p className="text-xs text-white/65">La partida arranca cuando el anfitrión pulse Empezar.</p>
     </div>
   );
 
@@ -108,9 +106,7 @@ export default function GameData() {
           onClick={() => setShowEdit(true)}
         >
           <span className="block font-bingo text-sm">Configurar mesa</span>
-          <span className="mt-0.5 block text-[0.7rem] text-white/65">
-            Modo, tiempo y nombre
-          </span>
+          <span className="mt-0.5 block text-[0.7rem] text-white/65">Modo, tiempo y nombre</span>
         </button>
       )}
       <button
@@ -119,9 +115,7 @@ export default function GameData() {
         onClick={handleShowPlayers}
       >
         <span className="block font-bingo text-sm">Jugadores</span>
-        <span className="mt-0.5 block text-[0.7rem] text-white/65">
-          {seatedCount} en la mesa
-        </span>
+        <span className="mt-0.5 block text-[0.7rem] text-white/65">{seatedCount} en la mesa</span>
       </button>
       <button
         type="button"
@@ -140,8 +134,7 @@ export default function GameData() {
     <div
       className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col overflow-y-auto px-3 pt-3 sm:px-5 md:overflow-hidden"
       style={{
-        paddingBottom:
-          "max(5.25rem, calc(4.25rem + env(safe-area-inset-bottom)))",
+        paddingBottom: "max(5.25rem, calc(4.25rem + env(safe-area-inset-bottom)))",
       }}
     >
       <motion.div
@@ -186,8 +179,8 @@ export default function GameData() {
           </div>
 
           <p className="shrink-0 text-center text-xs text-white/70">
-            Pulsa <span className="font-bold text-[var(--bingo-amber)]">+</span>{" "}
-            para cambiar tu cartón.
+            Pulsa <span className="font-bold text-[var(--bingo-amber)]">+</span> para cambiar tu
+            cartón.
           </p>
 
           <div className="w-full max-w-md shrink-0">{startControl}</div>

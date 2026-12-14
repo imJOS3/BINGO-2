@@ -17,13 +17,8 @@ const HEADER = {
 };
 
 export default function BingoCardPlaying({ gameId }) {
-  const {
-    selectedCard,
-    loading,
-    fetchCardsByUserAndGame,
-    generateAndSaveCard,
-    saveMarkedNumbers,
-  } = useBingoCardStore();
+  const { selectedCard, loading, fetchCardsByUserAndGame, generateAndSaveCard, saveMarkedNumbers } =
+    useBingoCardStore();
   const { userInfo } = useAuthStore();
   const { selectedGame, fetchGameById, claimWin, winner } = useGameStore();
   const eliminatedGameId = useUsersGame((s) => s.eliminatedGameId);
@@ -37,12 +32,9 @@ export default function BingoCardPlaying({ gameId }) {
   const claimingRef = useRef(false);
   const marksLoadedRef = useRef(false);
 
-  const isEliminated =
-    eliminatedGameId != null && String(eliminatedGameId) === String(gameId);
+  const isEliminated = eliminatedGameId != null && String(eliminatedGameId) === String(gameId);
   const isLastCall =
-    selectedGame?.game_status === "in_progress" &&
-    remaining > 0 &&
-    remaining <= LAST_CALL_SECONDS;
+    selectedGame?.game_status === "in_progress" && remaining > 0 && remaining <= LAST_CALL_SECONDS;
 
   useEffect(() => {
     setSelectedNumbers({});
@@ -85,9 +77,7 @@ export default function BingoCardPlaying({ gameId }) {
       }
 
       const marks =
-        card?.marked_numbers && typeof card.marked_numbers === "object"
-          ? card.marked_numbers
-          : {};
+        card?.marked_numbers && typeof card.marked_numbers === "object" ? card.marked_numbers : {};
       setSelectedNumbers(marks);
       setFreeSelected(!!marks.__free);
       claimingRef.current = false;
@@ -154,9 +144,7 @@ export default function BingoCardPlaying({ gameId }) {
   };
 
   const isNumberCalled = (letter, number) =>
-    calledNumbers.some(
-      (called) => called.letter === letter && called.number === number
-    );
+    calledNumbers.some((called) => called.letter === letter && called.number === number);
 
   useEffect(() => {
     if (!selectedCard) return;
@@ -196,8 +184,8 @@ export default function BingoCardPlaying({ gameId }) {
         </p>
         <h3 className="font-bingo text-2xl text-white">Fuera de la ronda</h3>
         <p className="max-w-xs text-sm text-white/70">
-          Cantaste un bingo falso en el último minuto. Puedes seguir mirando la mesa,
-          pero no entras en la ruleta de consolación.
+          Cantaste un bingo falso en el último minuto. Puedes seguir mirando la mesa, pero no entras
+          en la ruleta de consolación.
         </p>
       </div>
     );
@@ -268,9 +256,7 @@ export default function BingoCardPlaying({ gameId }) {
                     ) : (
                       <span
                         className={
-                          isAnimating
-                            ? "animate-pulse scale-110 text-[var(--bingo-amber)]"
-                            : ""
+                          isAnimating ? "animate-pulse scale-110 text-[var(--bingo-amber)]" : ""
                         }
                       >
                         {number || ""}
@@ -287,11 +273,7 @@ export default function BingoCardPlaying({ gameId }) {
           <button
             type="button"
             onClick={handleClaimBingo}
-            disabled={
-              claimingRef.current ||
-              winner ||
-              selectedGame?.game_status === "completed"
-            }
+            disabled={claimingRef.current || winner || selectedGame?.game_status === "completed"}
             className={`w-full rounded-xl px-4 py-3 font-bingo text-lg shadow-[0_4px_0_rgba(0,0,0,0.35)] transition hover:brightness-110 disabled:opacity-50 ${
               isLastCall
                 ? "animate-pulse bg-[var(--bingo-red)] text-white shadow-[0_4px_0_#7a1c1c]"

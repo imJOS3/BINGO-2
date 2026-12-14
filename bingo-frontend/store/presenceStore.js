@@ -11,9 +11,7 @@ const usePresenceStore = create((set, get) => ({
   applySnapshot: (players = []) => {
     const live = liveOf(players);
     set({
-      byUser: Object.fromEntries(
-        live.map((p) => [String(p.userId), p.status || "online"])
-      ),
+      byUser: Object.fromEntries(live.map((p) => [String(p.userId), p.status || "online"])),
       onlineCount: live.length,
     });
   },

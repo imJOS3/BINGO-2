@@ -117,10 +117,7 @@ export default function WrapperSetting({ isOpen, onClose }) {
         />
       )}
       {showEdit && selectedGame && (
-        <EditGameModal
-          game={selectedGame}
-          onClose={() => setShowEdit(false)}
-        />
+        <EditGameModal game={selectedGame} onClose={() => setShowEdit(false)} />
       )}
     </>
   );

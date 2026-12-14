@@ -4,10 +4,7 @@ import useCalledNumbersStore from "../../../../../store/useCalledNumberStore";
 import useGameStore from "../../../../../store/gameStore";
 import usePresenceStore from "../../../../../store/presenceStore";
 import useUsersGame from "../../../../../store/usersGame";
-import {
-  LETTERS,
-  getPatternForGameMode,
-} from "../../create/ModePatternPicker";
+import { LETTERS, getPatternForGameMode } from "../../create/ModePatternPicker";
 
 const REFRESH_MS = 5000;
 const FREE_ROW = 2;
@@ -46,9 +43,7 @@ function MiniCard({ player, calledSet, cells, status, focusFigure }) {
   return (
     <li className="rounded-xl border border-white/15 bg-black/30 p-2">
       <div className="mb-1.5 flex items-center gap-1.5">
-        <span
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[status] || DOT.disconnected}`}
-        />
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[status] || DOT.disconnected}`} />
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-white/85">
           {player.nickname}
         </span>
@@ -113,9 +108,7 @@ function MiniCard({ player, calledSet, cells, status, focusFigure }) {
           ))}
         </div>
       ) : (
-        <p className="py-3 text-center text-[0.65rem] text-white/40">
-          Todavía sin cartón
-        </p>
+        <p className="py-3 text-center text-[0.65rem] text-white/40">Todavía sin cartón</p>
       )}
     </li>
   );
@@ -147,10 +140,7 @@ export default function SpectatorBoards({ gameId }) {
   }, [gameId, viewerId, calledCount]);
 
   const calledSet = new Set(calledNumbers.map((item) => Number(item.number)));
-  const cells = getPatternForGameMode(
-    selectedGame?.game_mode_id,
-    selectedGame?.win_pattern
-  );
+  const cells = getPatternForGameMode(selectedGame?.game_mode_id, selectedGame?.win_pattern);
   const figureCells = cells.flat().filter(Boolean).length;
 
   return (

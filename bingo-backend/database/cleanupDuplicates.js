@@ -66,5 +66,5 @@ export const cleanupDuplicates = async (db) => {
     )
   `);
 
-  console.log('Limpieza de duplicados completada');
+  console.log("Limpieza de duplicados completada");
 };

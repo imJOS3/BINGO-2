@@ -90,8 +90,8 @@ export default function ServerWakeGate({ children }) {
       </div>
       <h1 className="font-bingo text-3xl sm:text-4xl">Despertando el servidor…</h1>
       <p className="mt-3 max-w-sm text-sm font-semibold text-white/80 sm:text-base">
-        El servidor gratuito se duerme cuando nadie juega. Puede tardar hasta un
-        minuto en arrancar; seguimos intentándolo solos.
+        El servidor gratuito se duerme cuando nadie juega. Puede tardar hasta un minuto en arrancar;
+        seguimos intentándolo solos.
       </p>
       <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/55">
         Intento {attempt}
