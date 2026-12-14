@@ -12,13 +12,13 @@ presence sweep. If MySQL is down it retries in the background with backoff.
 
 ## Services (in-memory state, one process)
 
-| Service           | Responsibility                                                                 |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `ballCaller.js`   | First ball ~2 s after start, then one every 5 s; emits `numberCalled`.         |
+| Service           | Responsibility                                                                |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `ballCaller.js`   | First ball ~2 s after start, then one every 5 s; emits `numberCalled`.        |
 | `roundTimer.js`   | Schedules round end; last 60 s = "Bingo o nada"; runs the consolation raffle. |
-| `presence.js`     | Online / away / gone per socket; drops waiting-room seats after 20 s offline.  |
-| `playerRoster.js` | Leave table, promote the spectator queue, close empty tables.                  |
-| `authServices.js` | JWT signing, bcrypt, Google ID tokens, guest accounts.                         |
+| `presence.js`     | Online / away / gone per socket; drops waiting-room seats after 20 s offline. |
+| `playerRoster.js` | Leave table, promote the spectator queue, close empty tables.                 |
+| `authServices.js` | JWT signing, bcrypt, Google ID tokens, guest accounts.                        |
 
 Timers are keyed by game id in `Map`s; always cancel before rescheduling.
 

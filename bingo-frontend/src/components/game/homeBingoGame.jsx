@@ -40,12 +40,8 @@ export default function BingoGame() {
       ...FLOATING_LAYOUT[i],
     }))
   );
-  const [headerBalls] = useState(() =>
-    generateRandomBingoBalls(5, { keepLetterOrder: true })
-  );
-  const [playIconBalls] = useState(() =>
-    generateRandomBingoBalls(3, { keepLetterOrder: true })
-  );
+  const [headerBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
+  const [playIconBalls] = useState(() => generateRandomBingoBalls(3, { keepLetterOrder: true }));
   const { logout, userInfo } = useAuthStore();
 
   const actions = [
@@ -184,12 +180,11 @@ export default function BingoGame() {
             Sala privada
           </p>
           <h1 className="font-bingo text-[clamp(1.85rem,5.6vmin,3.4rem)] leading-none">
-            Bingo{" "}
-            <span className="text-[var(--bingo-amber)]">Online</span>
+            Bingo <span className="text-[var(--bingo-amber)]">Online</span>
           </h1>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-white/75 sm:text-base">
-            Hola{userInfo?.nickname ? `, ${userInfo.nickname}` : ""} — elige cómo
-            quieres jugar esta noche.
+            Hola{userInfo?.nickname ? `, ${userInfo.nickname}` : ""} — elige cómo quieres jugar esta
+            noche.
           </p>
         </motion.header>
 
@@ -212,18 +207,14 @@ export default function BingoGame() {
             >
               <div
                 className={`absolute inset-y-0 left-0 w-2.5 ${
-                  card.tone === "red"
-                    ? "bg-[var(--bingo-red)]"
-                    : "bg-[var(--bingo-amber)]"
+                  card.tone === "red" ? "bg-[var(--bingo-red)]" : "bg-[var(--bingo-amber)]"
                 }`}
               />
               <div className="mb-2 pl-2 sm:mb-3">{card.icon}</div>
               <h2 className="pl-2 font-bingo text-xl leading-tight text-[var(--bingo-felt)] sm:text-2xl">
                 {card.title}
               </h2>
-              <p className="mt-1 pl-2 text-sm leading-snug text-bingo-ink/70">
-                {card.desc}
-              </p>
+              <p className="mt-1 pl-2 text-sm leading-snug text-bingo-ink/70">{card.desc}</p>
               <span
                 className={`mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 font-bingo text-sm text-white transition group-hover:brightness-110 sm:mt-4 sm:px-4 sm:py-2.5 ${
                   card.tone === "red"

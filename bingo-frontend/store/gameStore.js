@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import axios from 'axios';
+import axios from "axios";
 import { persist } from "zustand/middleware";
-import { toUserMessage } from "../src/utils/userError"; 
+import { toUserMessage } from "../src/utils/userError";
 
 // URL base de la API desde las variables de entorno
 const apiUrl = import.meta.env.VITE_API_URL;
@@ -66,11 +66,7 @@ const useGameStore = create(
       // Establecer manualmente un juego seleccionado
       setSelectedGame: (game) => {
         set((state) => {
-          if (
-            game &&
-            state.selectedGame &&
-            String(state.selectedGame.id) === String(game.id)
-          ) {
+          if (game && state.selectedGame && String(state.selectedGame.id) === String(game.id)) {
             return { selectedGame: { ...state.selectedGame, ...game } };
           }
           return { selectedGame: game };
@@ -96,24 +92,24 @@ const useGameStore = create(
       createGame: async (gameData) => {
         set({ loading: true, error: null });
         try {
-            const response = await axios.post(`${apiUrl}/api/game`, gameData);
-            const createdGame = response.data; // Obtenemos el juego creado
-            
-            if (!createdGame || !createdGame.id) {
-                throw new Error("Game creation failed, no valid response from server.");
-            }
-    
-            set((state) => ({
-                games: [...state.games, createdGame],
-                loading: false,
-                selectedGame: createdGame, // Seleccionamos el nuevo juego creado
-            }));
-    
-            return createdGame; // Devuelve el juego creado
+          const response = await axios.post(`${apiUrl}/api/game`, gameData);
+          const createdGame = response.data; // Obtenemos el juego creado
+
+          if (!createdGame || !createdGame.id) {
+            throw new Error("Game creation failed, no valid response from server.");
+          }
+
+          set((state) => ({
+            games: [...state.games, createdGame],
+            loading: false,
+            selectedGame: createdGame, // Seleccionamos el nuevo juego creado
+          }));
+
+          return createdGame; // Devuelve el juego creado
         } catch (error) {
-            const message = toUserMessage(error, "No se pudo crear la mesa");
-            set({ loading: false, error: message });
-            throw new Error(message);
+          const message = toUserMessage(error, "No se pudo crear la mesa");
+          set({ loading: false, error: message });
+          throw new Error(message);
         }
       },
 

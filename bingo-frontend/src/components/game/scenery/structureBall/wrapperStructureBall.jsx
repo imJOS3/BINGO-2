@@ -15,14 +15,8 @@ function ballLetter(ball) {
 function countFullBalls(el) {
   if (!el) return 0;
   const styles = getComputedStyle(el);
-  const height =
-    el.clientHeight -
-    parseFloat(styles.paddingTop) -
-    parseFloat(styles.paddingBottom);
-  const width =
-    el.clientWidth -
-    parseFloat(styles.paddingLeft) -
-    parseFloat(styles.paddingRight);
+  const height = el.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+  const width = el.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
   if (width < 8 || height < 8) return 0;
   const stride = width * (1 - OVERLAP);
   if (stride <= 0) return 0;
@@ -84,20 +78,12 @@ export default function WrapperStructureBall({ gameId, roundKey }) {
             {latest ? (
               <motion.div
                 key={latest.number}
-                initial={
-                  animateEnter
-                    ? { y: -36, opacity: 0, scale: 0.7, rotate: -18 }
-                    : false
-                }
+                initial={animateEnter ? { y: -36, opacity: 0, scale: 0.7, rotate: -18 } : false}
                 animate={{ y: 0, opacity: 1, scale: 1, rotate: 0 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ type: "spring", stiffness: 240, damping: 16 }}
               >
-                <BingoBall
-                  letter={ballLetter(latest)}
-                  number={latest.number}
-                  size="fill"
-                />
+                <BingoBall letter={ballLetter(latest)} number={latest.number} size="fill" />
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -112,18 +98,12 @@ export default function WrapperStructureBall({ gameId, roundKey }) {
                 key={ball.number}
                 className="ball-hopper__item"
                 style={{ zIndex: stack.length - index }}
-                initial={
-                  animateEnter ? { opacity: 0, y: -16 } : false
-                }
+                initial={animateEnter ? { opacity: 0, y: -16 } : false}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 32, scale: 0.75 }}
                 transition={{ type: "spring", stiffness: 220, damping: 22 }}
               >
-                <BingoBall
-                  letter={ballLetter(ball)}
-                  number={ball.number}
-                  size="fill"
-                />
+                <BingoBall letter={ballLetter(ball)} number={ball.number} size="fill" />
               </motion.div>
             ))}
           </AnimatePresence>

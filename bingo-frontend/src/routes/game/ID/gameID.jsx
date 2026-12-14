@@ -40,10 +40,7 @@ export default function GameID({ id }) {
     const gid = selectedGame?.id || id;
     if (!gid) return;
     if (String(selectedGame?.id) !== String(id) && selectedGame?.id) return;
-    if (
-      selectedGame?.game_status === "in_progress" ||
-      selectedGame?.game_status === "completed"
-    ) {
+    if (selectedGame?.game_status === "in_progress" || selectedGame?.game_status === "completed") {
       route(`/playing/${gid}`);
     }
   }, [id, selectedGame?.id, selectedGame?.game_status]);
@@ -62,10 +59,7 @@ export default function GameID({ id }) {
       const gameId = payload.gameId || payload.game.id;
       if (String(gameId) !== String(id || selectedGame?.id)) return;
       setSelectedGame(payload.game);
-      if (
-        payload.game.game_status === "in_progress" ||
-        payload.game.game_status === "completed"
-      ) {
+      if (payload.game.game_status === "in_progress" || payload.game.game_status === "completed") {
         route(`/playing/${payload.game.id || gameId}`);
       }
     };
@@ -104,10 +98,7 @@ export default function GameID({ id }) {
       </div>
 
       {needsKey && selectedGame?.is_public === false && (
-        <JoinKeyGate
-          game={selectedGame}
-          onJoined={() => setNeedsKey(false)}
-        />
+        <JoinKeyGate game={selectedGame} onJoined={() => setNeedsKey(false)} />
       )}
 
       <div
@@ -174,9 +165,7 @@ export default function GameID({ id }) {
             <p>{notif.message}</p>
             <button
               type="button"
-              onClick={() =>
-                setNotifications((prev) => prev.filter((n) => n.id !== notif.id))
-              }
+              onClick={() => setNotifications((prev) => prev.filter((n) => n.id !== notif.id))}
               className="ml-3 text-white/70 hover:text-white"
             >
               ✕

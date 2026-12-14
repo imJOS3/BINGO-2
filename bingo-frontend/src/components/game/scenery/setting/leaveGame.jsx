@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks';
-import { route } from 'preact-router'; // Asegúrate de importar 'route' de preact-router
-import useUsersGame from '../../../../../store/usersGame';
-import useAuthStore from '../../../../../store/authStore';
-import useGameStore from '../../../../../store/gameStore';
+import { useState } from "preact/hooks";
+import { route } from "preact-router"; // Asegúrate de importar 'route' de preact-router
+import useUsersGame from "../../../../../store/usersGame";
+import useAuthStore from "../../../../../store/authStore";
+import useGameStore from "../../../../../store/gameStore";
 
 export default function LeaveGame() {
   const { leaveGame, loading } = useUsersGame();
@@ -10,7 +10,7 @@ export default function LeaveGame() {
   const { userInfo } = useAuthStore();
   const { selectedGame } = useGameStore();
 
-  console.log(selectedGame)
+  console.log(selectedGame);
 
   const handleLeaveGame = async () => {
     // Muestra el mensaje de confirmación antes de ejecutar la función
@@ -19,10 +19,10 @@ export default function LeaveGame() {
       try {
         setError(null); // Reinicia el error al intentar salir
         await leaveGame(selectedGame.id, userInfo.id);
-        alert('Has salido de la partida');
-        route('/game'); // Redirige al usuario a la ruta /game
+        alert("Has salido de la partida");
+        route("/game"); // Redirige al usuario a la ruta /game
       } catch (err) {
-        setError('Error al salir de la partida');
+        setError("Error al salir de la partida");
       }
     }
   };
@@ -34,7 +34,7 @@ export default function LeaveGame() {
         disabled={loading}
         className="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 transition-all duration-200 disabled:opacity-50"
       >
-        {loading ? 'Saliendo...' : 'Salir de la Partida'}
+        {loading ? "Saliendo..." : "Salir de la Partida"}
       </button>
       {error && <p className="text-red-500 mt-2">{error}</p>}
     </div>

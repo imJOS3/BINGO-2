@@ -1,5 +1,1 @@
-export default function NavBarMobile(){
-
-
-    
-}
+export default function NavBarMobile() {}

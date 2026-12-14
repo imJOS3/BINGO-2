@@ -45,9 +45,7 @@ export default function Games() {
       ...FLOATING_LAYOUT[i],
     }))
   );
-  const [headerBalls] = useState(() =>
-    generateRandomBingoBalls(5, { keepLetterOrder: true })
-  );
+  const [headerBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
   const [searchBall] = useState(() => generateRandomBingoBalls(1)[0]);
   const { userInfo } = useAuthStore();
   const { games, fetchGames } = useGameStore();
@@ -65,9 +63,8 @@ export default function Games() {
   }, []);
 
   const openCount =
-    games?.filter(
-      (g) => g.game_status === "active" || g.game_status === "in_progress"
-    )?.length || 0;
+    games?.filter((g) => g.game_status === "active" || g.game_status === "in_progress")?.length ||
+    0;
 
   const sidebarActions = [
     {
@@ -188,9 +185,7 @@ export default function Games() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.35 }}
               >
-                <p className="text-[0.65rem] uppercase tracking-widest text-white/50">
-                  Total
-                </p>
+                <p className="text-[0.65rem] uppercase tracking-widest text-white/50">Total</p>
                 <p className="font-bingo text-3xl text-white">{games?.length || 0}</p>
               </motion.div>
             </div>

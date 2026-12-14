@@ -10,13 +10,7 @@ const LETTER_COLORS = {
  * Bola de bingo estilo casino: esfera brillante + medallón blanco.
  * @param {'sm'|'md'|'lg'|'fill'} size
  */
-export default function BingoBall({
-  letter = "B",
-  number,
-  size = "md",
-  className = "",
-  style,
-}) {
+export default function BingoBall({ letter = "B", number, size = "md", className = "", style }) {
   const colors = LETTER_COLORS[letter] || LETTER_COLORS.B;
   const sizeClass =
     size === "sm"

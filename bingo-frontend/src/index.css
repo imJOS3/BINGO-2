@@ -118,7 +118,12 @@ body {
       rgba(0, 0, 0, 0.03) 2px,
       rgba(0, 0, 0, 0.03) 3px
     ),
-    linear-gradient(160deg, var(--bingo-felt-light) 0%, var(--bingo-felt) 40%, var(--bingo-felt-deep) 100%);
+    linear-gradient(
+      160deg,
+      var(--bingo-felt-light) 0%,
+      var(--bingo-felt) 40%,
+      var(--bingo-felt-deep) 100%
+    );
 }
 
 .bingo-ticket {
@@ -129,7 +134,7 @@ body {
 }
 
 .clock-container {
-  font-family: 'Orbitron', sans-serif;
+  font-family: "Orbitron", sans-serif;
   letter-spacing: 0.1em;
 }
 
@@ -143,8 +148,8 @@ body {
 }
 
 @font-face {
-  font-family: 'DS-Digital';
-  src: url('./assets/fonts/opc1/digital-7m.ttf') format('truetype');
+  font-family: "DS-Digital";
+  src: url("./assets/fonts/opc1/digital-7m.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
@@ -229,12 +234,7 @@ body {
   height: 42%;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    #f7f7f4 45%,
-    #e8e6df 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, #f7f7f4 45%, #e8e6df 100%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9),
     0 2px 4px rgba(0, 0, 0, 0.18),
@@ -350,8 +350,7 @@ body {
   background:
     radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.16), transparent 42%),
     linear-gradient(180deg, rgba(28, 78, 66, 0.4) 0%, rgba(8, 32, 28, 0.55) 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.28);
 }
 
 .ball-hopper__current {
@@ -372,14 +371,8 @@ body {
   padding-bottom: 0.7rem;
   overflow: hidden;
   border-radius: 0 0 2.4rem 2.4rem;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(28, 78, 66, 0.38) 0%,
-      rgba(8, 32, 28, 0.5) 100%
-    );
-  box-shadow:
-    0 0 0 1.5px rgba(6, 40, 32, 0.55);
+  background: linear-gradient(180deg, rgba(28, 78, 66, 0.38) 0%, rgba(8, 32, 28, 0.5) 100%);
+  box-shadow: 0 0 0 1.5px rgba(6, 40, 32, 0.55);
 }
 
 .ball-hopper__stack {

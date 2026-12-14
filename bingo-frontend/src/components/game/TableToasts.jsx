@@ -18,23 +18,11 @@ const JOIN_LINES = [
   "llegó a jugar",
 ];
 
-const LEAVE_LINES = [
-  "dejó la mesa",
-  "se levantó de la silla",
-  "salió de la ronda",
-];
+const LEAVE_LINES = ["dejó la mesa", "se levantó de la silla", "salió de la ronda"];
 
-const DISCONNECT_LINES = [
-  "perdió la conexión",
-  "se quedó sin red",
-  "se desconectó",
-];
+const DISCONNECT_LINES = ["perdió la conexión", "se quedó sin red", "se desconectó"];
 
-const BACK_LINES = [
-  "volvió a la mesa",
-  "recuperó la conexión",
-  "está de vuelta",
-];
+const BACK_LINES = ["volvió a la mesa", "recuperó la conexión", "está de vuelta"];
 
 const letterFromName = (name = "") => {
   const ch = String(name).trim().charAt(0).toUpperCase();
@@ -62,12 +50,7 @@ function ChatIcon() {
   );
 }
 
-export default function TableToasts({
-  gameId,
-  chatOpen = false,
-  onUnreadChat,
-  onOpenChat,
-}) {
+export default function TableToasts({ gameId, chatOpen = false, onUnreadChat, onOpenChat }) {
   const [toasts, setToasts] = useState([]);
   const { userInfo } = useAuthStore();
   const { setSelectedGame } = useGameStore();
@@ -85,9 +68,12 @@ export default function TableToasts({
 
   const pushToast = (toast) => {
     setToasts((prev) => [...prev.slice(-3), toast]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== toast.id));
-    }, toast.kind === "chat" ? 6000 : 5200);
+    setTimeout(
+      () => {
+        setToasts((prev) => prev.filter((item) => item.id !== toast.id));
+      },
+      toast.kind === "chat" ? 6000 : 5200
+    );
   };
 
   useEffect(() => {
@@ -264,95 +250,87 @@ export default function TableToasts({
 
   return (
     <>
-    <div className="pointer-events-none fixed right-3 top-3 z-[90] flex w-[min(92vw,20rem)] flex-col gap-2 sm:right-4 sm:top-4">
-      <AnimatePresence>
-        {toasts.map((toast) =>
-          toast.kind === "chat" ? (
-            <motion.button
-              key={toast.id}
-              type="button"
-              initial={{ opacity: 0, x: 48, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 32, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 420, damping: 28 }}
-              className="pointer-events-auto relative w-full rounded-2xl border border-white/20 bg-[#0f2f28] p-3 text-left shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
-              onClick={() => onOpenChat?.()}
-            >
-              <div className="flex items-start gap-2.5">
-                <ChatIcon />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#25d366]">
-                    Chat de la mesa
-                  </p>
-                  <p className="truncate font-semibold text-white">
-                    {toast.nickname}
-                  </p>
-                  <p className="line-clamp-2 text-sm text-white/80">{toast.line}</p>
-                  <p className="mt-1 text-[0.65rem] font-semibold text-[#f0b429]">
-                    Toca para abrir
-                  </p>
+      <div className="pointer-events-none fixed right-3 top-3 z-[90] flex w-[min(92vw,20rem)] flex-col gap-2 sm:right-4 sm:top-4">
+        <AnimatePresence>
+          {toasts.map((toast) =>
+            toast.kind === "chat" ? (
+              <motion.button
+                key={toast.id}
+                type="button"
+                initial={{ opacity: 0, x: 48, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 32, scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                className="pointer-events-auto relative w-full rounded-2xl border border-white/20 bg-[#0f2f28] p-3 text-left shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+                onClick={() => onOpenChat?.()}
+              >
+                <div className="flex items-start gap-2.5">
+                  <ChatIcon />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#25d366]">
+                      Chat de la mesa
+                    </p>
+                    <p className="truncate font-semibold text-white">{toast.nickname}</p>
+                    <p className="line-clamp-2 text-sm text-white/80">{toast.line}</p>
+                    <p className="mt-1 text-[0.65rem] font-semibold text-[#f0b429]">
+                      Toca para abrir
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </motion.button>
-          ) : (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, x: 48, rotate: 3, scale: 0.92 }}
-              animate={{ opacity: 1, x: 0, rotate: -1, scale: 1 }}
-              exit={{ opacity: 0, x: 32, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 380, damping: 26 }}
-              className={`pointer-events-auto relative overflow-hidden rounded-2xl border-2 bg-[#f7fbf8] p-3 text-[#12241f] shadow-[6px_6px_0_rgba(6,40,32,0.45)] ${
-                toast.accent === "felt"
-                  ? "border-[#0b3d32]"
-                  : "border-[var(--bingo-red)]"
-              }`}
-            >
-              <div
-                className={`absolute inset-y-0 left-0 w-1.5 ${
-                  toast.accent === "felt" ? "bg-[#0b3d32]" : "bg-[var(--bingo-red)]"
+              </motion.button>
+            ) : (
+              <motion.div
+                key={toast.id}
+                initial={{ opacity: 0, x: 48, rotate: 3, scale: 0.92 }}
+                animate={{ opacity: 1, x: 0, rotate: -1, scale: 1 }}
+                exit={{ opacity: 0, x: 32, scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                className={`pointer-events-auto relative overflow-hidden rounded-2xl border-2 bg-[#f7fbf8] p-3 text-[#12241f] shadow-[6px_6px_0_rgba(6,40,32,0.45)] ${
+                  toast.accent === "felt" ? "border-[#0b3d32]" : "border-[var(--bingo-red)]"
                 }`}
-              />
-              <div className="flex items-center gap-3 pl-2">
-                <BingoBall
-                  letter={toast.letter}
-                  number={toast.number}
-                  size="sm"
+              >
+                <div
+                  className={`absolute inset-y-0 left-0 w-1.5 ${
+                    toast.accent === "felt" ? "bg-[#0b3d32]" : "bg-[var(--bingo-red)]"
+                  }`}
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#0b3d32]">
-                    {toast.title}
-                  </p>
-                  <p className="truncate font-bingo text-lg leading-tight text-[#062820]">
-                    {toast.nickname}
-                  </p>
-                  <p className="text-sm font-medium text-[#1a332c]">
-                    {toast.line}
-                    {toast.userCount != null
-                      ? ` · ${toast.userCount} jugador${toast.userCount === 1 ? "" : "es"}`
-                      : ""}
-                  </p>
+                <div className="flex items-center gap-3 pl-2">
+                  <BingoBall letter={toast.letter} number={toast.number} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#0b3d32]">
+                      {toast.title}
+                    </p>
+                    <p className="truncate font-bingo text-lg leading-tight text-[#062820]">
+                      {toast.nickname}
+                    </p>
+                    <p className="text-sm font-medium text-[#1a332c]">
+                      {toast.line}
+                      {toast.userCount != null
+                        ? ` · ${toast.userCount} jugador${toast.userCount === 1 ? "" : "es"}`
+                        : ""}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )
+              </motion.div>
+            )
+          )}
+        </AnimatePresence>
+      </div>
+      <AnimatePresence>
+        {!connected && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="pointer-events-none fixed bottom-[5.25rem] left-1/2 z-[96] w-[min(92vw,22rem)] -translate-x-1/2 rounded-2xl border border-[#f0b429]/60 bg-[#12241f] px-4 py-3 text-center shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+          >
+            <p className="font-bingo text-sm text-[#f0b429]">Sin conexión</p>
+            <p className="text-xs font-semibold text-white/80">
+              Reconectando… tu cartón se guarda en la mesa.
+            </p>
+          </motion.div>
         )}
       </AnimatePresence>
-    </div>
-    <AnimatePresence>
-      {!connected && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          className="pointer-events-none fixed bottom-[5.25rem] left-1/2 z-[96] w-[min(92vw,22rem)] -translate-x-1/2 rounded-2xl border border-[#f0b429]/60 bg-[#12241f] px-4 py-3 text-center shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-        >
-          <p className="font-bingo text-sm text-[#f0b429]">Sin conexión</p>
-          <p className="text-xs font-semibold text-white/80">
-            Reconectando… tu cartón se guarda en la mesa.
-          </p>
-        </motion.div>
-      )}
-    </AnimatePresence>
     </>
   );
 }

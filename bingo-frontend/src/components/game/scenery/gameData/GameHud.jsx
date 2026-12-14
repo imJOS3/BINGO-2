@@ -11,9 +11,7 @@ export default function GameHud({ paused = false, onOpenStats }) {
 
   const total = calledNumbers.length;
   const lastBall = calledNumbers[total - 1];
-  const lastLetter = lastBall
-    ? lastBall.letter || getBingoLetter(lastBall.number)
-    : null;
+  const lastLetter = lastBall ? lastBall.letter || getBingoLetter(lastBall.number) : null;
   const pct = Math.round((total / 75) * 100);
   const modeLabel = getModeLabel(selectedGame?.game_mode_id);
   const betweenRounds = selectedGame?.game_status === "completed";
@@ -81,9 +79,7 @@ export default function GameHud({ paused = false, onOpenStats }) {
               <span className="font-bingo text-xs leading-none opacity-90 sm:text-sm">
                 {lastLetter}
               </span>
-              <span className="font-bingo text-xl leading-none sm:text-2xl">
-                {lastBall.number}
-              </span>
+              <span className="font-bingo text-xl leading-none sm:text-2xl">{lastBall.number}</span>
             </div>
           ) : (
             <div className="hidden h-12 shrink-0 items-center rounded-xl border border-dashed border-white/30 px-3 text-xs font-bold uppercase tracking-[0.1em] text-white/50 md:flex sm:h-14">

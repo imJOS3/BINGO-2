@@ -35,8 +35,7 @@ const useChatStore = create((set, get) => ({
       }
     }
     merged.sort(
-      (a, b) =>
-        new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+      (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
     );
     set({
       messagesByGame: {

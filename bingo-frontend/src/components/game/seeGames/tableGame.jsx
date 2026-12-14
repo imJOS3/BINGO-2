@@ -27,9 +27,7 @@ const STATUS = {
 export default function TableGames() {
   const { games, fetchGames, loading, error, dropGame } = useGameStore();
   const [selectedGame, setSelectedGame] = useState(null);
-  const [emptyBalls] = useState(() =>
-    generateRandomBingoBalls(5, { keepLetterOrder: true })
-  );
+  const [emptyBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
 
   useEffect(() => {
     fetchGames();
@@ -104,9 +102,7 @@ export default function TableGames() {
         </div>
       )}
       {error && (
-        <p className="py-12 text-center text-[var(--bingo-amber)]">
-          Error al cargar las partidas
-        </p>
+        <p className="py-12 text-center text-[var(--bingo-amber)]">Error al cargar las partidas</p>
       )}
 
       {!loading && !error && liveGames.length === 0 && (
@@ -203,23 +199,17 @@ export default function TableGames() {
                     {game.online_count ?? game.user_count ?? 0} jugadores
                   </span>
                   <span>
-                    {game.created_at
-                      ? new Date(game.created_at).toLocaleDateString("es-ES")
-                      : "—"}
+                    {game.created_at ? new Date(game.created_at).toLocaleDateString("es-ES") : "—"}
                   </span>
                 </span>
-                <span className="font-bingo text-sm text-[var(--bingo-red)]">
-                  Entrar →
-                </span>
+                <span className="font-bingo text-sm text-[var(--bingo-red)]">Entrar →</span>
               </div>
             </motion.button>
           );
         })}
       </div>
 
-      {selectedGame && (
-        <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />
-      )}
+      {selectedGame && <OneGame game={selectedGame} onClose={() => setSelectedGame(null)} />}
     </section>
   );
 }

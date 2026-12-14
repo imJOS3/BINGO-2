@@ -60,12 +60,8 @@ export default function CalledNumbersBoard({ onOpenStats }) {
                       key={number}
                       className={`flex h-5 items-center justify-center rounded text-[0.7rem] font-bold leading-none transition-colors xl:h-6 xl:text-xs ${
                         called ? "text-white" : "bg-white/8 text-white/30"
-                      } ${
-                        isLast ? "ring-2 ring-[var(--bingo-amber)]" : ""
-                      }`}
-                      style={
-                        called ? { background: LETTER_COLORS[letter] } : undefined
-                      }
+                      } ${isLast ? "ring-2 ring-[var(--bingo-amber)]" : ""}`}
+                      style={called ? { background: LETTER_COLORS[letter] } : undefined}
                     >
                       {number}
                     </span>
@@ -90,17 +86,11 @@ export default function CalledNumbersBoard({ onOpenStats }) {
           </p>
         </div>
         <div className="rounded-lg bg-white/8 py-1">
-          <p className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white/45">
-            Fría
-          </p>
-          <p className="font-bingo text-sm text-sky-300">
-            {live.total ? live.coldestLetter : "—"}
-          </p>
+          <p className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white/45">Fría</p>
+          <p className="font-bingo text-sm text-sky-300">{live.total ? live.coldestLetter : "—"}</p>
         </div>
         <div className="rounded-lg bg-white/8 py-1">
-          <p className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white/45">
-            Quedan
-          </p>
+          <p className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white/45">Quedan</p>
           <p className="font-bingo text-sm text-white">{live.remaining}</p>
         </div>
       </div>

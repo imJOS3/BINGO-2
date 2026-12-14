@@ -21,9 +21,7 @@ export default function LegalPage({ kicker, title, updated, children }) {
           <p className="text-[0.65rem] font-bold uppercase tracking-[0.22em] text-bingo-felt/55">
             {kicker}
           </p>
-          <h1 className="mt-1 font-bingo text-3xl text-[var(--bingo-felt)] sm:text-4xl">
-            {title}
-          </h1>
+          <h1 className="mt-1 font-bingo text-3xl text-[var(--bingo-felt)] sm:text-4xl">{title}</h1>
           {updated && (
             <p className="mt-2 text-xs text-bingo-ink/55">Última actualización: {updated}</p>
           )}

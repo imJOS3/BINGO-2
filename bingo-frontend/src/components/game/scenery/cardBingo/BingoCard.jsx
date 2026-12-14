@@ -29,10 +29,7 @@ export default function BingoCard({ compact = false }) {
   useEffect(() => {
     const loadCard = async () => {
       if (userInfo && selectedGame && !isCardLoaded) {
-        const existing = await fetchCardsByUserAndGame(
-          userInfo.id,
-          selectedGame.id
-        );
+        const existing = await fetchCardsByUserAndGame(userInfo.id, selectedGame.id);
         if (!existing) {
           await generateAndSaveCard(userInfo.id, selectedGame.id);
         }
@@ -62,9 +59,7 @@ export default function BingoCard({ compact = false }) {
     >
       <div
         className={`rounded-2xl bg-[var(--bingo-felt-light)] p-1.5 shadow-[6px_6px_0_rgba(6,40,32,0.35)] sm:p-3 ${
-          compact
-            ? "flex min-h-0 flex-1 flex-col"
-            : "aspect-[5/6]"
+          compact ? "flex min-h-0 flex-1 flex-col" : "aspect-[5/6]"
         }`}
       >
         {loading && !selectedCard ? (

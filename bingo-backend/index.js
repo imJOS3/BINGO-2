@@ -1,45 +1,40 @@
-import express from 'express';
-import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
-import db from './database/db.js';
-import './model/Users.js';
-import './model/GameMode.js';
-import './model/games.js';
-import './model/bingoCards.js';
-import './model/UserGames.js';
-import './model/calledNumber.js';
-import bingoRoutes from './routes/bingoRoutes.js';
-import { seedGameModes } from './database/seedGameModes.js';
-import { cleanupDuplicates } from './database/cleanupDuplicates.js';
-import { generateRoomCode } from './utils/roomCode.js';
-import { setIO } from './socket.js';
-import {
-  joinPresence,
-  leavePresence,
-  setAway,
-  scheduleStartupSweep,
-} from './services/presence.js';
-import { resumeActiveCallers } from './services/ballCaller.js';
-import { resumeTimeUps } from './services/roundTimer.js';
-import { closeAbandonedGames } from './services/playerRoster.js';
-import cors from 'cors';
-import swaggerUi from 'swagger-ui-express';
-import dotenv from 'dotenv';
-import openapiSpec from './docs/openapi.js';
-import { parseAllowedOrigins, isOriginAllowed } from './utils/allowedOrigins.js';
-import { isDatabaseReady, markDatabaseReady } from './database/status.js';
+import express from "express";
+import http from "http";
+import { Server as SocketIOServer } from "socket.io";
+import db from "./database/db.js";
+import "./model/Users.js";
+import "./model/GameMode.js";
+import "./model/games.js";
+import "./model/bingoCards.js";
+import "./model/UserGames.js";
+import "./model/calledNumber.js";
+import bingoRoutes from "./routes/bingoRoutes.js";
+import { seedGameModes } from "./database/seedGameModes.js";
+import { cleanupDuplicates } from "./database/cleanupDuplicates.js";
+import { generateRoomCode } from "./utils/roomCode.js";
+import { setIO } from "./socket.js";
+import { joinPresence, leavePresence, setAway, scheduleStartupSweep } from "./services/presence.js";
+import { resumeActiveCallers } from "./services/ballCaller.js";
+import { resumeTimeUps } from "./services/roundTimer.js";
+import { closeAbandonedGames } from "./services/playerRoster.js";
+import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+import dotenv from "dotenv";
+import openapiSpec from "./docs/openapi.js";
+import { parseAllowedOrigins, isOriginAllowed } from "./utils/allowedOrigins.js";
+import { isDatabaseReady, markDatabaseReady } from "./database/status.js";
 
 dotenv.config();
 
 if (!process.env.JWT_SECRET) {
-  console.warn('ADVERTENCIA: JWT_SECRET no está definido en .env');
+  console.warn("ADVERTENCIA: JWT_SECRET no está definido en .env");
 }
 
 const app = express();
 const server = http.createServer(app);
 
 const allowedOrigins = parseAllowedOrigins();
-console.log(`CORS: ${allowedOrigins.join(', ')}`);
+console.log(`CORS: ${allowedOrigins.join(", ")}`);
 
 const corsOptions = {
   origin: (origin, callback) => {
@@ -63,31 +58,31 @@ app.use(express.json());
 
 // Lightweight liveness probe for uptime pings and the frontend wake-up screen.
 // Never touches MySQL so it answers even while the database is still connecting.
-app.get('/api/health', (_req, res) => {
-  res.set('Cache-Control', 'no-store');
+app.get("/api/health", (_req, res) => {
+  res.set("Cache-Control", "no-store");
   res.json({
-    status: 'ok',
+    status: "ok",
     uptime: Math.round(process.uptime()),
-    database: isDatabaseReady() ? 'connected' : 'connecting',
+    database: isDatabaseReady() ? "connected" : "connecting",
   });
 });
 
-app.get('/api/openapi.json', (_req, res) => {
+app.get("/api/openapi.json", (_req, res) => {
   res.json(openapiSpec);
 });
 app.use(
-  '/api/docs',
+  "/api/docs",
   swaggerUi.serve,
   swaggerUi.setup(openapiSpec, {
-    customSiteTitle: 'Bingonline API',
+    customSiteTitle: "Bingonline API",
     swaggerOptions: { persistAuthorization: true },
   })
 );
 
-app.use('/api', bingoRoutes);
+app.use("/api", bingoRoutes);
 
-app.get('/', (req, res) => {
-  res.send('¡Servidor funcionando! Documentación: /api/docs');
+app.get("/", (req, res) => {
+  res.send("¡Servidor funcionando! Documentación: /api/docs");
 });
 
 const chatHistoryByGame = new Map();
@@ -100,33 +95,33 @@ const rememberChat = (gameId, msg) => {
   chatHistoryByGame.set(key, list.slice(-100));
 };
 
-io.on('connection', (socket) => {
+io.on("connection", (socket) => {
   console.log(`Usuario conectado: ${socket.id}`);
 
-  socket.on('joinGameChat', (gameId) => {
+  socket.on("joinGameChat", (gameId) => {
     if (!gameId) return;
     const room = `game:${gameId}`;
     socket.join(room);
-    socket.emit('chatHistory', chatHistoryByGame.get(String(gameId)) || []);
+    socket.emit("chatHistory", chatHistoryByGame.get(String(gameId)) || []);
   });
 
-  socket.on('presenceJoin', (payload) => {
+  socket.on("presenceJoin", (payload) => {
     joinPresence(socket, payload || {});
   });
 
-  socket.on('presenceAway', () => setAway(socket, true));
-  socket.on('presenceBack', () => setAway(socket, false));
+  socket.on("presenceAway", () => setAway(socket, true));
+  socket.on("presenceBack", () => setAway(socket, false));
 
-  socket.on('chatMessage', (payload) => {
-    const data = typeof payload === 'string' ? { message: payload } : payload || {};
-    const text = typeof data.message === 'string' ? data.message.trim() : '';
+  socket.on("chatMessage", (payload) => {
+    const data = typeof payload === "string" ? { message: payload } : payload || {};
+    const text = typeof data.message === "string" ? data.message.trim() : "";
     if (!text) return;
 
     const enriched = {
       id: `${socket.id}-${Date.now()}`,
       socketId: socket.id,
       message: text.slice(0, 500),
-      nickname: (data.nickname && String(data.nickname).slice(0, 20)) || 'Jugador',
+      nickname: (data.nickname && String(data.nickname).slice(0, 20)) || "Jugador",
       userId: data.userId ?? null,
       isHost: Boolean(data.isHost),
       gameId: data.gameId ?? null,
@@ -137,13 +132,13 @@ io.on('connection', (socket) => {
 
     const room = data.gameId ? `game:${data.gameId}` : null;
     if (room) {
-      io.to(room).emit('chatMessage', enriched);
+      io.to(room).emit("chatMessage", enriched);
     } else {
-      io.emit('chatMessage', enriched);
+      io.emit("chatMessage", enriched);
     }
   });
 
-  socket.on('disconnect', () => {
+  socket.on("disconnect", () => {
     leavePresence(socket);
   });
 });
@@ -157,7 +152,7 @@ const authenticateWithRetry = async (attempts = 5) => {
   for (let i = 1; i <= attempts; i++) {
     try {
       await db.authenticate();
-      console.log('Conexión a la base de datos establecida con éxito.');
+      console.log("Conexión a la base de datos establecida con éxito.");
       return;
     } catch (error) {
       lastError = error;
@@ -170,34 +165,32 @@ const authenticateWithRetry = async (attempts = 5) => {
 
 const ensureGameColumns = async () => {
   try {
-    await db.query(
-      'ALTER TABLE games ADD COLUMN is_public TINYINT(1) NOT NULL DEFAULT 1'
-    );
-    console.log('Columna games.is_public añadida');
+    await db.query("ALTER TABLE games ADD COLUMN is_public TINYINT(1) NOT NULL DEFAULT 1");
+    console.log("Columna games.is_public añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna is_public:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna is_public:", columnError.message);
     }
   }
 
   try {
-    await db.query('ALTER TABLE games ADD COLUMN win_pattern JSON NULL');
-    console.log('Columna games.win_pattern añadida');
+    await db.query("ALTER TABLE games ADD COLUMN win_pattern JSON NULL");
+    console.log("Columna games.win_pattern añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna win_pattern:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna win_pattern:", columnError.message);
     }
   }
 
   try {
-    await db.query('ALTER TABLE games ADD COLUMN room_code VARCHAR(6) NULL');
-    console.log('Columna games.room_code añadida');
+    await db.query("ALTER TABLE games ADD COLUMN room_code VARCHAR(6) NULL");
+    console.log("Columna games.room_code añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna room_code:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna room_code:", columnError.message);
     }
   }
 
@@ -209,61 +202,57 @@ const ensureGameColumns = async () => {
       for (let attempt = 0; attempt < 16; attempt++) {
         const code = generateRoomCode();
         try {
-          await db.query('UPDATE games SET room_code = ? WHERE id = ?', {
+          await db.query("UPDATE games SET room_code = ? WHERE id = ?", {
             replacements: [code, row.id],
           });
           break;
         } catch (updateError) {
-          if (!/Duplicate/i.test(updateError.message || '')) throw updateError;
+          if (!/Duplicate/i.test(updateError.message || "")) throw updateError;
         }
       }
     }
   } catch (backfillError) {
-    console.warn('Aviso códigos de mesa:', backfillError.message);
+    console.warn("Aviso códigos de mesa:", backfillError.message);
   }
 
   try {
-    await db.query(
-      'CREATE UNIQUE INDEX games_room_code_unique ON games (room_code)'
-    );
+    await db.query("CREATE UNIQUE INDEX games_room_code_unique ON games (room_code)");
   } catch (indexError) {
-    const msg = indexError.message || '';
-    if (!msg.includes('Duplicate') && indexError.original?.code !== 'ER_DUP_KEYNAME') {
-      console.warn('Aviso índice room_code:', indexError.message);
+    const msg = indexError.message || "";
+    if (!msg.includes("Duplicate") && indexError.original?.code !== "ER_DUP_KEYNAME") {
+      console.warn("Aviso índice room_code:", indexError.message);
     }
   }
 
   try {
-    await db.query('ALTER TABLE games ADD COLUMN join_key VARCHAR(20) NULL');
-    console.log('Columna games.join_key añadida');
+    await db.query("ALTER TABLE games ADD COLUMN join_key VARCHAR(20) NULL");
+    console.log("Columna games.join_key añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna join_key:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna join_key:", columnError.message);
     }
   }
 };
 
 const ensureUserGameColumns = async () => {
   try {
-    await db.query(
-      'ALTER TABLE user_games ADD COLUMN is_spectator TINYINT(1) NOT NULL DEFAULT 0'
-    );
-    console.log('Columna user_games.is_spectator añadida');
+    await db.query("ALTER TABLE user_games ADD COLUMN is_spectator TINYINT(1) NOT NULL DEFAULT 0");
+    console.log("Columna user_games.is_spectator añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna is_spectator:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna is_spectator:", columnError.message);
     }
   }
 
   try {
-    await db.query('ALTER TABLE user_games ADD COLUMN eliminated_at DATETIME NULL');
-    console.log('Columna user_games.eliminated_at añadida');
+    await db.query("ALTER TABLE user_games ADD COLUMN eliminated_at DATETIME NULL");
+    console.log("Columna user_games.eliminated_at añadida");
   } catch (columnError) {
-    const msg = columnError.message || '';
-    if (!msg.includes('Duplicate') && columnError.original?.code !== 'ER_DUP_FIELDNAME') {
-      console.warn('Aviso columna eliminated_at:', columnError.message);
+    const msg = columnError.message || "";
+    if (!msg.includes("Duplicate") && columnError.original?.code !== "ER_DUP_FIELDNAME") {
+      console.warn("Aviso columna eliminated_at:", columnError.message);
     }
   }
 };
@@ -274,16 +263,16 @@ const initDatabase = async () => {
   try {
     await cleanupDuplicates(db);
   } catch (cleanupError) {
-    console.warn('Aviso limpieza duplicados:', cleanupError.message);
+    console.warn("Aviso limpieza duplicados:", cleanupError.message);
   }
 
   // alter:true es lento y a veces falla con FKs/índices ya existentes.
   // Actívalo solo con DB_SYNC_ALTER=true cuando cambies modelos.
-  if (process.env.DB_SYNC_ALTER === 'true') {
+  if (process.env.DB_SYNC_ALTER === "true") {
     try {
       await db.sync({ alter: true });
     } catch (syncError) {
-      console.warn('sync alter avisó:', syncError.message);
+      console.warn("sync alter avisó:", syncError.message);
       await db.sync();
     }
   } else {
@@ -326,9 +315,9 @@ const start = async () => {
   try {
     await initDatabase();
   } catch (error) {
-    console.error('Error al iniciar la base de datos:', error.message);
+    console.error("Error al iniciar la base de datos:", error.message);
     console.error(
-      'HTTP y Socket.IO siguen activos. Revisa Aiven (servicio encendido, host/puerto actuales) o usa MySQL local.'
+      "HTTP y Socket.IO siguen activos. Revisa Aiven (servicio encendido, host/puerto actuales) o usa MySQL local."
     );
     retryDatabaseInBackground();
   }

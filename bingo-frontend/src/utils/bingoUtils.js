@@ -35,14 +35,9 @@ function shuffleInPlace(items, rand) {
 /**
  * Pelotas aleatorias. Si count >= 5, incluye al menos una de cada letra B-I-N-G-O.
  */
-export function generateRandomBingoBalls(
-  count = 5,
-  { seed, keepLetterOrder = false } = {}
-) {
+export function generateRandomBingoBalls(count = 5, { seed, keepLetterOrder = false } = {}) {
   const rand =
-    seed == null
-      ? Math.random
-      : rngFromSeed(typeof seed === "string" ? hashString(seed) : seed);
+    seed == null ? Math.random : rngFromSeed(typeof seed === "string" ? hashString(seed) : seed);
   const used = new Set();
 
   const pickNumber = (letter) => {
@@ -80,11 +75,11 @@ export function generateRandomBingoBalls(
 
 export function generateBingoCard() {
   const card = [];
-  
+
   for (let i = 0; i < 5; i++) {
     const column = [];
     const start = i * 15 + 1;
-    
+
     for (let j = 0; j < 5; j++) {
       let num;
       do {
@@ -94,7 +89,7 @@ export function generateBingoCard() {
     }
     card.push(column);
   }
-  
+
   card[2][2] = "FREE";
   return card;
 }
@@ -102,37 +97,37 @@ export function generateBingoCard() {
 export function getBallVariants() {
   return {
     entering: {
-      left: '50%',
-      x: '-50%',
+      left: "50%",
+      x: "-50%",
       rotate: 720,
       transition: {
         left: { duration: 2, ease: "easeOut" },
         x: { duration: 2, ease: "easeOut" },
-        rotate: { duration: 2, ease: "linear" }
-      }
+        rotate: { duration: 2, ease: "linear" },
+      },
     },
     stopped: {
-      left: '50%',
-      x: '-50%',
+      left: "50%",
+      x: "-50%",
       rotate: 720,
-      transition: { duration: 0 }
+      transition: { duration: 0 },
     },
     exiting: {
-      left: '100%',
-      x: '100%',
+      left: "100%",
+      x: "100%",
       rotate: 1440,
       transition: {
         duration: 2,
-        ease: "easeIn"
-      }
-    }
+        ease: "easeIn",
+      },
+    },
   };
 }
 
 export function generateBingoBall(usedNumbers, setUsedNumbers) {
   const letters = ["B", "I", "N", "G", "O"];
   let num, letter, columnIndex;
-  
+
   // Genera un número que no haya sido usado anteriormente
   do {
     // Selecciona una columna aleatoria (0-4)
@@ -144,10 +139,10 @@ export function generateBingoBall(usedNumbers, setUsedNumbers) {
   } while (usedNumbers.has(num)); // Repite si el número ya fue usado
 
   // Agrega el número al conjunto de números usados
-  setUsedNumbers(prev => new Set([...prev, num]));
-  
+  setUsedNumbers((prev) => new Set([...prev, num]));
+
   // Asigna la letra correspondiente según la columna
   letter = letters[columnIndex];
-  
+
   return { letter, num };
 }

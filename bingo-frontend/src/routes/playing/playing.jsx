@@ -51,13 +51,8 @@ export default function Playing({ id }) {
     clearWinner,
     applyRestart,
   } = useGameStore();
-  const {
-    calledNumbers,
-    prepareForGame,
-    loadCalledNumbers,
-    startNewRound,
-    applyCalledNumber,
-  } = useCalledNumbersStore();
+  const { calledNumbers, prepareForGame, loadCalledNumbers, startNewRound, applyCalledNumber } =
+    useCalledNumbersStore();
   const { userInfo } = useAuthStore();
   const onlineCount = usePresenceStore((s) => s.onlineCount);
   const seatedCount = Math.max(onlineCount, userInfo?.id ? 1 : 0);
@@ -65,8 +60,7 @@ export default function Playing({ id }) {
   const spectatorGameId = useUsersGame((s) => s.spectatorGameId);
   const setSpectatorSeat = useUsersGame((s) => s.setSpectatorSeat);
   const setEliminatedSeat = useUsersGame((s) => s.setEliminatedSeat);
-  const inQueue =
-    spectatorGameId != null && String(spectatorGameId) === String(gameId);
+  const inQueue = spectatorGameId != null && String(spectatorGameId) === String(gameId);
 
   useEffect(() => {
     if (gameId) {
@@ -139,10 +133,7 @@ export default function Playing({ id }) {
 
     socket.on("playerEliminated", (payload) => {
       if (String(payload.gameId) !== String(gameId)) return;
-      if (
-        userInfo?.id != null &&
-        String(payload.userId) === String(userInfo.id)
-      ) {
+      if (userInfo?.id != null && String(payload.userId) === String(userInfo.id)) {
         setEliminatedSeat(gameId);
       }
     });
@@ -156,9 +147,7 @@ export default function Playing({ id }) {
     socket.on("spectatorsPromoted", (payload) => {
       if (String(payload?.gameId) !== String(gameId)) return;
       if (!userInfo?.id) return;
-      const mine = (payload.userIds || []).some(
-        (uid) => String(uid) === String(userInfo.id)
-      );
+      const mine = (payload.userIds || []).some((uid) => String(uid) === String(userInfo.id));
       if (mine) {
         setSpectatorSeat(null);
         void ensureSeat(gameId, userInfo.id);
@@ -194,10 +183,7 @@ export default function Playing({ id }) {
   const winnerName = winner?.nickname || selectedGame?.winner_nickname;
   const winnerId = winner?.id ?? selectedGame?.winner_id;
   const showWinnerModal = winnerName && !rafflePayload && !stayAtTable;
-  const iWon =
-    userInfo?.id != null &&
-    winnerId != null &&
-    String(userInfo.id) === String(winnerId);
+  const iWon = userInfo?.id != null && winnerId != null && String(userInfo.id) === String(winnerId);
   const isHost =
     userInfo?.id != null &&
     selectedGame?.creator_id != null &&
@@ -245,9 +231,7 @@ export default function Playing({ id }) {
           >
             <UsersIcon size={16} className="text-[#3ecf8e]" />
             <span className="flex-1 text-sm font-bold text-white">Jugadores</span>
-            <span className="font-bingo text-sm text-[var(--bingo-amber)]">
-              {seatedCount}
-            </span>
+            <span className="font-bingo text-sm text-[var(--bingo-amber)]">{seatedCount}</span>
           </button>
 
           <button
@@ -302,39 +286,22 @@ export default function Playing({ id }) {
               <p className="rounded-xl bg-white/10 px-4 py-6 text-center text-sm text-white/75">
                 Buscando tu lugar en la mesa...
               </p>
-              ) : inQueue ? (
-                <SpectatorQueue gameId={gameId} roundOver={!!winnerName} />
-              ) : (
-              <BingoCardPlaying
-                key={selectedGame?.started_at || gameId}
-                gameId={gameId}
-              />
+            ) : inQueue ? (
+              <SpectatorQueue gameId={gameId} roundOver={!!winnerName} />
+            ) : (
+              <BingoCardPlaying key={selectedGame?.started_at || gameId} gameId={gameId} />
             )}
           </motion.div>
         </main>
 
         <SideDrawer open={!!openPanel} onClose={closePanel}>
-          {openPanel === "chat" && (
-            <Chat
-              isOpen
-              toggleChat={closePanel}
-              gameId={gameId}
-              docked
-            />
-          )}
-          {openPanel === "players" && (
-            <GamePlayers docked onClose={closePanel} />
-          )}
-          {openPanel === "stats" && (
-            <CasinoStats docked onClose={closePanel} />
-          )}
+          {openPanel === "chat" && <Chat isOpen toggleChat={closePanel} gameId={gameId} docked />}
+          {openPanel === "players" && <GamePlayers docked onClose={closePanel} />}
+          {openPanel === "stats" && <CasinoStats docked onClose={closePanel} />}
         </SideDrawer>
 
         <aside className="h-full w-[5rem] shrink-0 sm:w-[6.5rem] lg:w-[8rem]">
-          <WrapperStructureBall
-            gameId={gameId}
-            roundKey={selectedGame?.started_at}
-          />
+          <WrapperStructureBall gameId={gameId} roundKey={selectedGame?.started_at} />
         </aside>
       </div>
 
@@ -399,10 +366,7 @@ export default function Playing({ id }) {
 
       <WrapperSetting isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       {needsKey && selectedGame?.is_public === false && (
-        <JoinKeyGate
-          game={selectedGame}
-          onJoined={() => setNeedsKey(false)}
-        />
+        <JoinKeyGate game={selectedGame} onJoined={() => setNeedsKey(false)} />
       )}
       <TableToasts
         gameId={gameId}
@@ -447,9 +411,7 @@ export default function Playing({ id }) {
             </h2>
             <p className="mt-3 text-lg text-[var(--bingo-ink)]">
               {endedByRaffle ? "Ganador del sorteo: " : "Ganador: "}
-              <span className="font-bingo text-[var(--bingo-felt)]">
-                {winnerName}
-              </span>
+              <span className="font-bingo text-[var(--bingo-felt)]">{winnerName}</span>
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2 text-left">
@@ -472,8 +434,7 @@ export default function Playing({ id }) {
             </div>
 
             <p className="mt-4 text-sm text-bingo-ink/60">
-              La mesa sigue abierta: puede entrar gente y quienes estaban en cola
-              ya tienen silla.
+              La mesa sigue abierta: puede entrar gente y quienes estaban en cola ya tienen silla.
             </p>
             <button
               type="button"
@@ -506,10 +467,7 @@ export default function Playing({ id }) {
         </div>
       )}
       {showRestart && selectedGame && (
-        <RestartRoundModal
-          game={selectedGame}
-          onClose={() => setShowRestart(false)}
-        />
+        <RestartRoundModal game={selectedGame} onClose={() => setShowRestart(false)} />
       )}
     </div>
   );

@@ -1,9 +1,5 @@
 import useCalledNumbersStore from "../../../../../store/useCalledNumberStore";
-import {
-  LETTER_COLORS,
-  buildLiveStats,
-  getBingoLetter,
-} from "../../../../utils/bingoStats";
+import { LETTER_COLORS, buildLiveStats, getBingoLetter } from "../../../../utils/bingoStats";
 import { ChartIcon } from "../gameData/icons";
 
 export default function LiveStatsCard({ onOpen }) {
@@ -48,9 +44,7 @@ export default function LiveStatsCard({ onOpen }) {
         <div className="mt-2 flex items-center gap-3 text-xs font-semibold text-white/60">
           <p>
             Caliente{" "}
-            <span className="font-bingo text-[var(--bingo-amber)]">
-              {live.hottestLetter}
-            </span>
+            <span className="font-bingo text-[var(--bingo-amber)]">{live.hottestLetter}</span>
           </p>
           <p>
             Fría <span className="font-bingo text-sky-300">{live.coldestLetter}</span>

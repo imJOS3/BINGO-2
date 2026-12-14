@@ -31,12 +31,8 @@ export default function PlayersPanel({ gameId, onOpenAll }) {
         nick: player.User?.nickname || player.nickname || "Jugador",
         isMe,
         isHost:
-          selectedGame?.creator_id != null &&
-          String(playerId) === String(selectedGame.creator_id),
-        status:
-          byUser[String(playerId)] ||
-          player.presence ||
-          (isMe ? "online" : "disconnected"),
+          selectedGame?.creator_id != null && String(playerId) === String(selectedGame.creator_id),
+        status: byUser[String(playerId)] || player.presence || (isMe ? "online" : "disconnected"),
       };
     })
     .filter((row) => row.isMe || row.status !== "disconnected");

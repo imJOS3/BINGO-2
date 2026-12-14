@@ -1,9 +1,4 @@
-export default function ChatFab({
-  onClick,
-  label = "Abrir chat",
-  unread = 0,
-  hidden = false,
-}) {
+export default function ChatFab({ onClick, label = "Abrir chat", unread = 0, hidden = false }) {
   if (hidden) return null;
 
   return (

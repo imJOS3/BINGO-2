@@ -1,6 +1,9 @@
-export const DEFAULT_DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+export const DEFAULT_DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
-const clean = (origin) => String(origin || '').trim().replace(/\/+$/, '');
+const clean = (origin) =>
+  String(origin || "")
+    .trim()
+    .replace(/\/+$/, "");
 
 /**
  * Builds the CORS allow-list from the environment.
@@ -8,8 +11,8 @@ const clean = (origin) => String(origin || '').trim().replace(/\/+$/, '');
  * Falls back to the local Vite dev origins when nothing is configured.
  */
 export const parseAllowedOrigins = (env = process.env) => {
-  const configured = String(env.ALLOWED_ORIGINS || '')
-    .split(',')
+  const configured = String(env.ALLOWED_ORIGINS || "")
+    .split(",")
     .map(clean)
     .filter(Boolean);
 

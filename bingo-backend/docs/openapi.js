@@ -86,13 +86,13 @@ API REST de **Bingonline**: mesas de bingo en tiempo real (sin dinero real).
             type: "integer",
             minimum: 1,
             maximum: 9,
-            description:
-              "1 cartón completo, 2–3 diagonales, 4–8 columnas B–O, 9 patrón 5×5.",
+            description: "1 cartón completo, 2–3 diagonales, 4–8 columnas B–O, 9 patrón 5×5.",
           },
           game_time: {
             type: "integer",
             enum: [3, 4, 5, 6],
-            description: "Minutos de ronda. El reloj lo marca el servidor (started_at + game_time).",
+            description:
+              "Minutos de ronda. El reloj lo marca el servidor (started_at + game_time).",
           },
           is_public: { type: "boolean" },
           has_join_key: { type: "boolean" },

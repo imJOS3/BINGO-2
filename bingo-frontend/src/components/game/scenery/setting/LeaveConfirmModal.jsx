@@ -87,11 +87,7 @@ export default function LeaveConfirmModal({
             disabled={loading}
             className="flex-1 rounded-xl bg-[var(--bingo-red)] px-4 py-2.5 font-bingo text-sm text-white shadow-[3px_3px_0_#7a1c1c] transition hover:brightness-110 disabled:opacity-60"
           >
-            {loading
-              ? "Saliendo..."
-              : navigating
-                ? `Sí, ir a ${destinationLabel}`
-                : "Sí, salir"}
+            {loading ? "Saliendo..." : navigating ? `Sí, ir a ${destinationLabel}` : "Sí, salir"}
           </button>
         </div>
       </motion.div>

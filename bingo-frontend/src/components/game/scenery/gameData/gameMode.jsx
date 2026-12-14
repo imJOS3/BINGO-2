@@ -1,8 +1,4 @@
-import {
-  PatternBoard,
-  getPatternForGameMode,
-  getModeLabel,
-} from "../../create/ModePatternPicker";
+import { PatternBoard, getPatternForGameMode, getModeLabel } from "../../create/ModePatternPicker";
 
 /**
  * Muestra el diseño visual del patrón ganador (lleno, diagonal, personalizado…).

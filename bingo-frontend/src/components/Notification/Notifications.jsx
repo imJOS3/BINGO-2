@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'preact/hooks';
-import { connectSocket } from '../../utils/socket';
+import { useEffect, useState } from "preact/hooks";
+import { connectSocket } from "../../utils/socket";
 
 const Notifications = ({ isOpen, toggleNotifications }) => {
   const [socket, setSocket] = useState(null);
@@ -10,7 +10,7 @@ const Notifications = ({ isOpen, toggleNotifications }) => {
 
     const socketUrl = import.meta.env.VITE_API_URL;
     if (!socketUrl) {
-      console.error('VITE_API_URL no está definida');
+      console.error("VITE_API_URL no está definida");
       return;
     }
     const newSocket = connectSocket();
@@ -18,7 +18,7 @@ const Notifications = ({ isOpen, toggleNotifications }) => {
     setSocket(newSocket);
 
     // Escuchar las notificaciones del servidor
-    newSocket.on('notification', (notification) => {
+    newSocket.on("notification", (notification) => {
       setNotifications((prev) => [...prev, notification]);
     });
 
