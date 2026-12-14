@@ -75,8 +75,13 @@ export default function Privacy() {
       <LegalSection title="5. Cookies y almacenamiento local">
         <p>
           Guardamos en tu navegador el token de sesión y preferencias mínimas del juego (por ejemplo
-          la mesa seleccionada). Son necesarias para que no tengas que entrar de nuevo en cada
-          página. Puedes borrarlas desde el navegador; al hacerlo se cierra la sesión.
+          la mesa seleccionada o si silenciaste los sonidos). Son necesarias para que no tengas que
+          entrar de nuevo en cada página. Puedes borrarlas desde el navegador; al hacerlo se cierra
+          la sesión.
+        </p>
+        <p>
+          Medimos visitas de forma anónima con Vercel Web Analytics, que no usa cookies ni guarda tu
+          identidad: solo cuenta páginas vistas, país aproximado y tipo de dispositivo.
         </p>
       </LegalSection>
 
