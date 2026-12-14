@@ -11,13 +11,16 @@ import Games from "./routes/games/games";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./routes/NotFound";
+import AmbientMusic from "./components/AmbientMusic";
+
+const initialPath = typeof window !== "undefined" ? window.location.pathname : "/";
 
 export function App() {
   const { login, isAuthenticated } = useAuthStore();
-  const [showNavBar, setShowNavBar] = useState(() => {
-    const path = typeof window !== "undefined" ? window.location.pathname : "";
-    return !(path.startsWith("/playing/") || /^\/game\/[^/]+$/.test(path));
-  });
+  const [currentPath, setCurrentPath] = useState(initialPath);
+  const [showNavBar, setShowNavBar] = useState(
+    () => !(initialPath.startsWith("/playing/") || /^\/game\/[^/]+$/.test(initialPath))
+  );
 
   useEffect(() => {
     isAuthenticated();
@@ -29,13 +32,15 @@ export function App() {
   };
 
   const handleRouteChange = (e) => {
-    const currentPath = (e.url || "").split("?")[0];
-    const isImmersive = currentPath.startsWith("/playing/") || /^\/game\/[^/]+$/.test(currentPath);
+    const path = (e.url || "").split("?")[0];
+    setCurrentPath(path);
+    const isImmersive = path.startsWith("/playing/") || /^\/game\/[^/]+$/.test(path);
     setShowNavBar(!isImmersive);
   };
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--bingo-felt-deep)]">
+      <AmbientMusic path={currentPath} />
       <main
         className={`min-h-0 flex-1 overflow-x-hidden ${showNavBar ? "overflow-y-auto" : "overflow-hidden"}`}
       >

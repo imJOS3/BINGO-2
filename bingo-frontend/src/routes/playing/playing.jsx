@@ -32,14 +32,7 @@ import SpectatorQueue from "../../components/game/scenery/cardBingo/SpectatorQue
 import ConsolationRoulette from "../../components/game/scenery/cardBingo/ConsolationRoulette";
 import JoinKeyGate from "../../components/game/searchGame/JoinKeyGate";
 import useSoundStore from "../../../store/soundStore";
-import {
-  playCountdownTick,
-  playSound,
-  setMusicIntense,
-  startMusic,
-  stopMusic,
-  unlockAudio,
-} from "../../utils/sound";
+import { playCountdownTick, playSound, stopMusic } from "../../utils/sound";
 import { getRemainingSeconds } from "../../components/game/scenery/chronometer/chronometer";
 
 export default function Playing({ id }) {
@@ -72,62 +65,37 @@ export default function Playing({ id }) {
   const setSpectatorSeat = useUsersGame((s) => s.setSpectatorSeat);
   const setEliminatedSeat = useUsersGame((s) => s.setEliminatedSeat);
   const inQueue = spectatorGameId != null && String(spectatorGameId) === String(gameId);
-  const musicMuted = useSoundStore((s) => s.musicMuted);
-  const [audioReady, setAudioReady] = useState(false);
   const isMe = (uid) => userInfo?.id != null && uid != null && String(uid) === String(userInfo.id);
   const playUnlessMuted = (name) => playSound(name, { muted: useSoundStore.getState().sfxMuted });
 
-  // Browsers keep audio suspended until the first user gesture on the page.
+  // The live match has no background music (it plays only outside the game, via
+  // AmbientMusic); make sure any ambient loop stops while playing. SFX stay on.
   useEffect(() => {
-    const unlock = () => {
-      unlockAudio();
-      setAudioReady(true);
-    };
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
+    stopMusic();
   }, []);
 
-  // Once audio is unlocked, follow the music toggle. Stop music on leave.
-  useEffect(() => {
-    if (!audioReady) return;
-    if (musicMuted) stopMusic();
-    else startMusic({ muted: false });
-  }, [audioReady, musicMuted]);
-
-  useEffect(() => () => stopMusic(), []);
-
-  // Final-10-seconds tension: a rising per-second tick and a faster music loop.
+  // Final-10-seconds tension: a rising per-second tick (effects only).
   const lastTickRef = useRef(null);
   useEffect(() => {
     const active = selectedGame?.game_status === "in_progress" && !winner && !rafflePayload;
     if (!active) {
-      setMusicIntense(false);
       lastTickRef.current = null;
       return;
     }
     const tick = () => {
       const remaining = getRemainingSeconds(selectedGame);
       if (remaining > 0 && remaining <= 10) {
-        setMusicIntense(true);
         if (lastTickRef.current !== remaining) {
           lastTickRef.current = remaining;
           playCountdownTick(remaining, { muted: useSoundStore.getState().sfxMuted });
         }
       } else {
-        setMusicIntense(false);
         lastTickRef.current = null;
       }
     };
     tick();
     const interval = setInterval(tick, 500);
-    return () => {
-      clearInterval(interval);
-      setMusicIntense(false);
-    };
+    return () => clearInterval(interval);
   }, [
     selectedGame?.game_status,
     selectedGame?.started_at,
