@@ -1,13 +1,17 @@
 # Media
 
-Screenshots and the demo GIF used by the main README. Replace the placeholders with real captures
-(keep these file names so the links keep working):
+Screenshots and the demo GIF used by the main README. They were captured from a local run
+(`DB_DIALECT=sqlite`, demo guests and tables) with a headless Chrome script, so no production
+data appears in them.
 
-| File               | What to capture                                                      | Suggested size      |
-| ------------------ | -------------------------------------------------------------------- | ------------------- |
-| `gameplay.gif`     | 10–15 s of a round: a ball drops, marking the card, pressing ¡BINGO! | 800 px wide, < 5 MB |
-| `lobby.png`        | Lobby (`/games`) or table search (`/game`) with a few tables         | desktop, 1280×800   |
-| `waiting-room.png` | Waiting room with 2–3 players and the mode/pattern picker            | mobile, 390×844     |
-| `winner.png`       | Winner screen or the consolation roulette                            | mobile or desktop   |
+| File           | Shows                                             | Viewport         |
+| -------------- | ------------------------------------------------- | ---------------- |
+| `gameplay.gif` | A round: balls drop, the card gets marked         | 1100×690         |
+| `home.png`     | Home with guest sign-in                           | desktop 1440×900 |
+| `lobby.png`    | Live table list                                   | desktop 1440×900 |
+| `game.png`     | Card, round clock, called balls                   | desktop 1440×900 |
+| `winner.png`   | Winner screen after a valid bingo                 | desktop 1440×900 |
+| `roulette.png` | Consolation raffle weighted by valid marks        | desktop 1440×900 |
+| `mobile-*.png` | Waiting room, game, roulette and winner on mobile | 390×844 @2x      |
 
-Tips: use a guest account with a neutral nickname, hide browser bookmarks and personal data.
+Keep these file names when replacing a capture so the README links keep working.

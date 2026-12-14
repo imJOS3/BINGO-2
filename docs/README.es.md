@@ -373,8 +373,9 @@ Tras cambiar un `.env`, reinicia ese servidor.
 
 ## Despliegue
 
-- **Frontend → Vercel.** Root `bingo-frontend`. Env: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
+- **Frontend → Vercel.** Root `bingo-frontend`, Node 24.x (Settings → Build and Deployment). Env: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
 - **Backend → Render.** Root `bingo-backend`, build `npm ci --include=dev && npm run build`, start `npm start`, Node 22, rama `main`. Env: `DB_*`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ALLOWED_ORIGINS=https://bingo-2-ten.vercel.app`. No definas `PORT`.
+- **Base de datos → TiDB Cloud** (ver [Base de datos](#base-de-datos)).
 - El plan free de Render **se duerme** tras ~15 min sin tráfico; el primer request tarda hasta ~1 min. Mientras tanto el front muestra "Despertando el servidor…" y reintenta solo. WebSockets deben estar activos (lo están por defecto).
 
 ### Mantener despierto el backend (opcional, gratis)
