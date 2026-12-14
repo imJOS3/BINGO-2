@@ -17,7 +17,7 @@
 - [ ] No `.env` / secrets committed; new variables added to `.env.example`
 - [ ] No schema change / migration against production
 - [ ] `join_key` and password hashes are never sent to clients
-- [ ] Docs updated (README, AGENTS.md) if behavior or config changed
+- [ ] Docs updated (README, docs/README.es.md, AGENTS.md) if behavior or config changed
 
 ## Manual steps after merge
 
