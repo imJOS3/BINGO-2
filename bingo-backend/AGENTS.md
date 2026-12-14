@@ -24,6 +24,10 @@ Timers are keyed by game id in `Map`s; always cancel before rescheduling.
 
 ## Socket.IO
 
+- Identity: clients send their JWT in the handshake (`auth.token`); `realtime.js` stores it in
+  `socket.data.user`. Anonymous sockets only receive broadcasts. Never trust ids, nicknames or
+  host flags from event payloads.
+
 - Rooms: `game:{id}` (chat and presence). Most game events are broadcast with `io.emit`
   and filtered by `gameId` on the client — so **every payload is public**: serialize games
   with `toClientGame()` and users with `{ id, nickname }` only.
@@ -33,6 +37,12 @@ Timers are keyed by game id in `Map`s; always cancel before rescheduling.
   `gameRestarted`, `gameWon`, `gameClosed`, `roundRaffle`, `playerEliminated`,
   `playerJoined`, `playerLeft`, `spectatorsPromoted`, `playerPresence`, `chatMessage`,
   `chatHistory`.
+
+## Security middleware
+
+`middleware/security.js` (helmet + per-IP rate limits, created per app),
+`middleware/authMiddleware.js` (`requireAuth`, `requireSelf`, `optionalAuth`),
+`middleware/validate.js` + `validation/schemas.js` (zod, consistent 400 shape).
 
 ## Database
 

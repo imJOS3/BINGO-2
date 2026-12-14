@@ -1,18 +1,20 @@
 # Bingonline (BINGO-2)
 
+[![CI](https://github.com/imJOS3/BINGO-2/actions/workflows/ci.yml/badge.svg)](https://github.com/imJOS3/BINGO-2/actions/workflows/ci.yml)
+
 Bingo en tiempo real para jugar en mesa: crear o unirse a una sala, marcar el cartón y cantar bingo. **No hay dinero real.**
 
-| Carpeta | Qué es |
-| --- | --- |
+| Carpeta          | Qué es                                                   |
+| ---------------- | -------------------------------------------------------- |
 | `bingo-frontend` | Cliente (Preact + Vite + Tailwind + Socket.IO + Zustand) |
-| `bingo-backend` | API REST + WebSockets (Express + Sequelize + MySQL) |
+| `bingo-backend`  | API REST + WebSockets (Express + Sequelize + MySQL)      |
 
-| Entorno | URL |
-| --- | --- |
-| Web | [https://bingo-2-ten.vercel.app](https://bingo-2-ten.vercel.app) |
-| API | [https://bingo-backend-shwj.onrender.com](https://bingo-backend-shwj.onrender.com) |
-| Swagger | [https://bingo-backend-shwj.onrender.com/api/docs](https://bingo-backend-shwj.onrender.com/api/docs) |
-| Health | [https://bingo-backend-shwj.onrender.com/api/health](https://bingo-backend-shwj.onrender.com/api/health) |
+| Entorno | URL                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------- |
+| Web     | [https://bingo-2-ten.vercel.app](https://bingo-2-ten.vercel.app)                                         |
+| API     | [https://bingo-backend-shwj.onrender.com](https://bingo-backend-shwj.onrender.com)                       |
+| Swagger | [https://bingo-backend-shwj.onrender.com/api/docs](https://bingo-backend-shwj.onrender.com/api/docs)     |
+| Health  | [https://bingo-backend-shwj.onrender.com/api/health](https://bingo-backend-shwj.onrender.com/api/health) |
 
 Local: API `http://localhost:3000` · Swagger `http://localhost:3000/api/docs` · front `http://localhost:5173`.
 
@@ -44,11 +46,11 @@ Inicio (/)
 
 ## Cuentas
 
-| Tipo | Cómo | Notas |
-| --- | --- | --- |
-| Invitado | Nombre en la home | Sin correo. Nickname único. JWT 12 h. |
-| Local | Correo + contraseña | Registro. JWT 1 h. |
-| Google | “Continuar con Google” | Mismo `GOOGLE_CLIENT_ID` en front y back. JWT 1 h. |
+| Tipo     | Cómo                   | Notas                                              |
+| -------- | ---------------------- | -------------------------------------------------- |
+| Invitado | Nombre en la home      | Sin correo. Nickname único. JWT 12 h.              |
+| Local    | Correo + contraseña    | Registro. JWT 1 h.                                 |
+| Google   | “Continuar con Google” | Mismo `GOOGLE_CLIENT_ID` en front y back. JWT 1 h. |
 
 El cliente guarda el JWT en `localStorage` (`authStore`). Rutas `/games`, `/game`, `/game/:id` y `/playing/:id` piden estar autenticado (invitado cuenta).
 
@@ -114,13 +116,13 @@ El reloj lo decide el **servidor** (`started_at` + `game_time`), no el cliente.
 
 ## Figuras (modos 1–9)
 
-| Id | Modo |
-| --- | --- |
-| 1 | Cartón completo |
-| 2 | Diagonal derecha |
-| 3 | Diagonal izquierda |
+| Id  | Modo                      |
+| --- | ------------------------- |
+| 1   | Cartón completo           |
+| 2   | Diagonal derecha          |
+| 3   | Diagonal izquierda        |
 | 4–8 | Columna B / I / N / G / O |
-| 9 | Patrón personalizado 5×5 |
+| 9   | Patrón personalizado 5×5  |
 
 Misma lógica en cliente (`src/utils/bingoWin.js`) y servidor (`utils/bingoCard/winPattern.js`).
 
@@ -139,15 +141,17 @@ Al conectar MySQL:
 5. Reanuda cantadores y cronómetros de mesas `in_progress`.
 6. Cierra mesas vacías y barre presencia.
 
-| Servicio | Qué hace |
-| --- | --- |
-| `ballCaller.js` | Primera bola ~2 s tras iniciar; luego cada **5 s**. Emite `numberCalled`. |
-| `roundTimer.js` | Programa el fin de ronda; último minuto = “Bingo o nada”; al acabar, ruleta. |
-| `presence.js` | Online / ausente / desconectado en memoria (no en MySQL). |
-| `playerRoster.js` | Salir, promover cola, cerrar mesa vacía. |
-| `authServices.js` | JWT, bcrypt, Google, invitados. |
+| Servicio          | Qué hace                                                                     |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `ballCaller.js`   | Primera bola ~2 s tras iniciar; luego cada **5 s**. Emite `numberCalled`.    |
+| `roundTimer.js`   | Programa el fin de ronda; último minuto = “Bingo o nada”; al acabar, ruleta. |
+| `presence.js`     | Online / ausente / desconectado en memoria (no en MySQL).                    |
+| `playerRoster.js` | Salir, promover cola, cerrar mesa vacía.                                     |
+| `authServices.js` | JWT, bcrypt, Google, invitados.                                              |
 
-Auth REST: JWT opcional (`optionalAuth`). Si no hay token, muchos endpoints aceptan `user_id` o `creator_id` en el body.
+Auth REST: todas las acciones exigen JWT (`Authorization: Bearer …`); el usuario sale del token, nunca de `user_id` / `creator_id` en el body. Los sockets envían el mismo JWT en el handshake (`auth.token`).
+
+Seguridad: `helmet`, límite de peticiones por IP (más estricto en login/registro/invitado/Google y al crear mesas) y validación de entrada con `zod` (`400 { code, message, errors }`).
 
 ---
 
@@ -168,14 +172,14 @@ erDiagram
   games ||--o{ called_numbers : bolas
 ```
 
-| Tabla | Para qué |
-| --- | --- |
-| `users` | Cuentas. `provider`: `local` \| `google` \| `guest`. Email único; invitados usan un email interno `@bingo.local`. |
-| `game_modes` | Figuras 1–9 (seed al arrancar). |
-| `games` | Mesa: nombre, `room_code` (único, 6 chars), estado, tiempo 3–6, `is_public`, `join_key`, patrón JSON, ganador, `started_at` / `ended_at`. |
-| `user_games` | Un usuario **una vez** por mesa. `is_spectator` = cola. `eliminated_at` = bingo falso en el último minuto. |
-| `bingo_cards` | Un cartón por usuario y mesa. `numbers` JSON 5×5, `marked_numbers` JSON. |
-| `called_numbers` | Bolas 1–75, **únicas** por mesa (`game_id` + `number_called`). |
+| Tabla            | Para qué                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`          | Cuentas. `provider`: `local` \| `google` \| `guest`. Email único; invitados usan un email interno `@bingo.local`.                         |
+| `game_modes`     | Figuras 1–9 (seed al arrancar).                                                                                                           |
+| `games`          | Mesa: nombre, `room_code` (único, 6 chars), estado, tiempo 3–6, `is_public`, `join_key`, patrón JSON, ganador, `started_at` / `ended_at`. |
+| `user_games`     | Un usuario **una vez** por mesa. `is_spectator` = cola. `eliminated_at` = bingo falso en el último minuto.                                |
+| `bingo_cards`    | Un cartón por usuario y mesa. `numbers` JSON 5×5, `marked_numbers` JSON.                                                                  |
+| `called_numbers` | Bolas 1–75, **únicas** por mesa (`game_id` + `number_called`).                                                                            |
 
 Aiven: SSL (`DB_SSL=true`). Filtro de IP en **Service settings → Cloud and network**. `0.0.0.0/0` vale para Render.
 
@@ -194,46 +198,46 @@ En Swagger: **Authorize** → `Bearer <token>` de `/login`, `/register`, `/auth/
 
 ### Auth
 
-| Método | Ruta | Qué hace |
-| --- | --- | --- |
-| POST | `/login` | Correo + contraseña → `{ token }` |
-| POST | `/register` | Cuenta local → `{ token }` |
-| POST | `/auth/guest` | Nickname → `{ token, isGuest }` |
-| POST | `/auth/google` | `{ credential }` de GIS → `{ token }` |
+| Método | Ruta           | Qué hace                              |
+| ------ | -------------- | ------------------------------------- |
+| POST   | `/login`       | Correo + contraseña → `{ token }`     |
+| POST   | `/register`    | Cuenta local → `{ token }`            |
+| POST   | `/auth/guest`  | Nickname → `{ token, isGuest }`       |
+| POST   | `/auth/google` | `{ credential }` de GIS → `{ token }` |
 
 ### Mesas
 
-| Método | Ruta | Qué hace |
-| --- | --- | --- |
-| GET | `/game` | Mesas `active` / `in_progress` (públicas y privadas) + `online_count` |
-| GET | `/game/search?q=` | Busca por **nombre o código**, no por ID |
-| GET | `/game/:id` | Detalle (id, código o nombre). El anfitrión ve `join_key` |
-| POST | `/game` | Crear (sienta al anfitrión, emite `gameCreated`) |
-| PUT | `/games/:id` | Configurar (solo host, solo espera) |
-| POST | `/games/:id/start` | Inicia ronda, bolas y reloj |
-| POST | `/games/:id/restart` | Nueva ronda o otra figura (`keep_called_numbers`) |
-| POST | `/games/:id/claim-win` | Cantar bingo (validación en servidor) |
-| PATCH | `/games/:id/finalize` | Cerrar mesa |
-| PATCH | `/games/:id/activate` | Volver a espera, limpia bolas |
+| Método | Ruta                   | Qué hace                                                              |
+| ------ | ---------------------- | --------------------------------------------------------------------- |
+| GET    | `/game`                | Mesas `active` / `in_progress` (públicas y privadas) + `online_count` |
+| GET    | `/game/search?q=`      | Busca por **nombre o código**, no por ID                              |
+| GET    | `/game/:id`            | Detalle (id, código o nombre). El anfitrión ve `join_key`             |
+| POST   | `/game`                | Crear (sienta al anfitrión, emite `gameCreated`)                      |
+| PUT    | `/games/:id`           | Configurar (solo host, solo espera)                                   |
+| POST   | `/games/:id/start`     | Inicia ronda, bolas y reloj                                           |
+| POST   | `/games/:id/restart`   | Nueva ronda o otra figura (`keep_called_numbers`)                     |
+| POST   | `/games/:id/claim-win` | Cantar bingo (validación en servidor)                                 |
+| PATCH  | `/games/:id/finalize`  | Cerrar mesa                                                           |
+| PATCH  | `/games/:id/activate`  | Volver a espera, limpia bolas                                         |
 
 ### Jugadores
 
-| Método | Ruta | Qué hace |
-| --- | --- | --- |
-| GET | `/game/:id/players` | Roster + `presence` |
-| POST | `/game/:id/join` | Unirse. Privada: `join_key`. Ronda en curso → cola |
-| POST | `/game/:id/leave` | Salir |
+| Método | Ruta                | Qué hace                                           |
+| ------ | ------------------- | -------------------------------------------------- |
+| GET    | `/game/:id/players` | Roster + `presence`                                |
+| POST   | `/game/:id/join`    | Unirse. Privada: `join_key`. Ronda en curso → cola |
+| POST   | `/game/:id/leave`   | Salir                                              |
 
 ### Cartones y bolas
 
-| Método | Ruta | Qué hace |
-| --- | --- | --- |
-| POST | `/generate-card` | Un cartón por usuario/mesa. Cola no genera |
-| GET | `/cards/:user_id/:game_id` | Tu cartón |
-| GET | `/game/:id/cards` | Cartones ajenos: **solo espectadores** |
-| PUT | `/bingo-cards/:id` | Regenerar (solo espera) |
-| PATCH | `/bingo-cards/:user_id/:game_id/marks` | Guardar fichas |
-| GET \| POST | `/called-number/:game_id` | Historial / forzar siguiente bola |
+| Método      | Ruta                                   | Qué hace                                   |
+| ----------- | -------------------------------------- | ------------------------------------------ |
+| POST        | `/generate-card`                       | Un cartón por usuario/mesa. Cola no genera |
+| GET         | `/cards/:user_id/:game_id`             | Tu cartón                                  |
+| GET         | `/game/:id/cards`                      | Cartones ajenos: **solo espectadores**     |
+| PUT         | `/bingo-cards/:id`                     | Regenerar (solo espera)                    |
+| PATCH       | `/bingo-cards/:user_id/:game_id/marks` | Guardar fichas                             |
+| GET \| POST | `/called-number/:game_id`              | Historial / forzar siguiente bola          |
 
 `claim-win` valida la figura en el servidor. Si falla en el último minuto, elimina al jugador.
 
@@ -250,40 +254,40 @@ CORS (REST y Socket.IO) usa `ALLOWED_ORIGINS` (lista separada por comas). Si no 
 
 ### Cliente → servidor
 
-| Evento | Payload | Efecto |
-| --- | --- | --- |
-| `joinGameChat` | `gameId` | Entra a la sala `game:{id}` y recibe historial (últimos 100, en memoria) |
-| `presenceJoin` | `{ gameId, userId, … }` | Marca online |
-| `presenceAway` / `presenceBack` | — | Ausente / de vuelta |
-| `chatMessage` | `{ message, nickname, userId, gameId, isHost }` | Chat de mesa (máx. 500 chars) |
+| Evento                          | Payload                                         | Efecto                                                                   |
+| ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `joinGameChat`                  | `gameId`                                        | Entra a la sala `game:{id}` y recibe historial (últimos 100, en memoria) |
+| `presenceJoin`                  | `{ gameId, userId, … }`                         | Marca online                                                             |
+| `presenceAway` / `presenceBack` | —                                               | Ausente / de vuelta                                                      |
+| `chatMessage`                   | `{ message, nickname, userId, gameId, isHost }` | Chat de mesa (máx. 500 chars)                                            |
 
 ### Servidor → cliente
 
-| Evento | Cuándo |
-| --- | --- |
-| `numberCalled` | Sale una bola |
-| `gameCreated` / `gameUpdated` | Mesa nueva o editada |
-| `gameStarted` / `gameRestarted` / `gameWon` / `gameClosed` | Ciclo de la mesa |
-| `roundRaffle` | Se acabó el tiempo → ruleta |
-| `playerEliminated` | Bingo falso en el último minuto |
-| `playerJoined` / `playerLeft` | Entra o sale |
-| `spectatorsPromoted` | La cola pasa a jugar |
-| `playerPresence` | Online / ausente / se fue |
-| `chatMessage` / `chatHistory` | Chat |
+| Evento                                                     | Cuándo                          |
+| ---------------------------------------------------------- | ------------------------------- |
+| `numberCalled`                                             | Sale una bola                   |
+| `gameCreated` / `gameUpdated`                              | Mesa nueva o editada            |
+| `gameStarted` / `gameRestarted` / `gameWon` / `gameClosed` | Ciclo de la mesa                |
+| `roundRaffle`                                              | Se acabó el tiempo → ruleta     |
+| `playerEliminated`                                         | Bingo falso en el último minuto |
+| `playerJoined` / `playerLeft`                              | Entra o sale                    |
+| `spectatorsPromoted`                                       | La cola pasa a jugar            |
+| `playerPresence`                                           | Online / ausente / se fue       |
+| `chatMessage` / `chatHistory`                              | Chat                            |
 
 ---
 
 ## Rutas del cliente
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/` | Inicio: invitado, login y registro |
-| `/login` | Login / registro |
-| `/terms` · `/privacy` | Legal |
-| `/games` | Lobby |
-| `/game` | Buscar mesas |
-| `/game/:id` | Sala de espera |
-| `/playing/:id` | Partida |
+| Ruta                  | Pantalla                           |
+| --------------------- | ---------------------------------- |
+| `/`                   | Inicio: invitado, login y registro |
+| `/login`              | Login / registro                   |
+| `/terms` · `/privacy` | Legal                              |
+| `/games`              | Lobby                              |
+| `/game`               | Buscar mesas                       |
+| `/game/:id`           | Sala de espera                     |
+| `/playing/:id`        | Partida                            |
 
 ---
 
@@ -295,10 +299,12 @@ Hace falta **Node.js** y **MySQL**.
 
 ```bash
 cd bingo-backend
-# .env con DB_* y JWT_SECRET
-npm install
-npm run dev
+cp .env.example .env   # DB_* y JWT_SECRET
+npm ci
+npm run dev            # tsx watch (TypeScript sin compilar)
 ```
+
+Producción: `npm run build` compila a `dist/` y `npm start` ejecuta `node dist/index.js`.
 
 Queda en `http://localhost:3000`. Swagger: `http://localhost:3000/api/docs`.
 
@@ -306,12 +312,16 @@ Queda en `http://localhost:3000`. Swagger: `http://localhost:3000/api/docs`.
 
 ```bash
 cd bingo-frontend
-# .env con VITE_API_URL=http://localhost:3000
-npm install
+cp .env.example .env   # VITE_API_URL=http://localhost:3000
+npm ci
 npm run dev
 ```
 
 Vite en el puerto **5173**.
+
+### Tests, lint y tipos
+
+En cada carpeta: `npm run lint`, `npm test`, `npm run test:coverage`, `npm run build`. En el backend además `npm run typecheck`. Los tests del backend usan SQLite en memoria: nunca tocan MySQL.
 
 Para probar el front local contra Render: `VITE_API_URL=https://bingo-backend-shwj.onrender.com` (el cliente usará solo WebSocket).
 
@@ -323,23 +333,23 @@ No subas archivos `.env`.
 
 **Backend**
 
-| Variable | Uso |
-| --- | --- |
-| `DB_NAME` `DB_USER` `DB_PASSWORD` `DB_HOST` `DB_PORT` | MySQL |
-| `DB_SSL` / `DB_SSL_MODE` | `true` o `REQUIRED` en Aiven |
-| `JWT_SECRET` | Firma de tokens |
-| `GOOGLE_CLIENT_ID` | Mismo ID que el front |
-| `ALLOWED_ORIGINS` | Orígenes CORS separados por comas, sin barra final (p. ej. `https://bingo-2-ten.vercel.app`) |
-| `FRONTEND_URL` | Origen extra de CORS (legado; mejor usa `ALLOWED_ORIGINS`) |
-| `PORT` | **No** lo pongas en Render; lo asigna la plataforma |
-| `DB_SYNC_ALTER` | `true` solo para alterar tablas |
+| Variable                                              | Uso                                                                                          |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `DB_NAME` `DB_USER` `DB_PASSWORD` `DB_HOST` `DB_PORT` | MySQL                                                                                        |
+| `DB_SSL` / `DB_SSL_MODE`                              | `true` o `REQUIRED` en Aiven                                                                 |
+| `JWT_SECRET`                                          | Firma de tokens                                                                              |
+| `GOOGLE_CLIENT_ID`                                    | Mismo ID que el front                                                                        |
+| `ALLOWED_ORIGINS`                                     | Orígenes CORS separados por comas, sin barra final (p. ej. `https://bingo-2-ten.vercel.app`) |
+| `FRONTEND_URL`                                        | Origen extra de CORS (legado; mejor usa `ALLOWED_ORIGINS`)                                   |
+| `PORT`                                                | **No** lo pongas en Render; lo asigna la plataforma                                          |
+| `DB_SYNC_ALTER`                                       | `true` solo para alterar tablas                                                              |
 
 **Frontend**
 
-| Variable | Uso |
-| --- | --- |
-| `VITE_API_URL` | URL del backend **sin** `/api` |
-| `VITE_GOOGLE_CLIENT_ID` | Mismo ID que el backend |
+| Variable                | Uso                            |
+| ----------------------- | ------------------------------ |
+| `VITE_API_URL`          | URL del backend **sin** `/api` |
+| `VITE_GOOGLE_CLIENT_ID` | Mismo ID que el backend        |
 
 Tras cambiar un `.env`, reinicia ese servidor.
 
@@ -348,7 +358,7 @@ Tras cambiar un `.env`, reinicia ese servidor.
 ## Despliegue
 
 - **Frontend → Vercel.** Root `bingo-frontend`. Env: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
-- **Backend → Render.** Root `bingo-backend`, build `npm install`, start `npm start`, Node, rama `main`. Env: `DB_*`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ALLOWED_ORIGINS=https://bingo-2-ten.vercel.app`. No definas `PORT`.
+- **Backend → Render.** Root `bingo-backend`, build `npm ci --include=dev && npm run build`, start `npm start`, Node 22, rama `main`. Env: `DB_*`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ALLOWED_ORIGINS=https://bingo-2-ten.vercel.app`. No definas `PORT`.
 - El plan free de Render **se duerme** tras ~15 min sin tráfico; el primer request tarda hasta ~1 min. Mientras tanto el front muestra "Despertando el servidor…" y reintenta solo. WebSockets deben estar activos (lo están por defecto).
 
 ### Mantener despierto el backend (opcional, gratis)

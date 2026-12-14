@@ -29,20 +29,38 @@ bingo-frontend/   Preact 10 + Vite 5 + Tailwind 3 + Zustand + socket.io-client �
 
 Use Node 22 (`.nvmrc`). Run each command inside the app folder.
 
-| Task    | Backend (`bingo-backend`) | Frontend (`bingo-frontend`) |
-| ------- | ------------------------- | --------------------------- |
-| Install | `npm ci`                  | `npm ci`                    |
-| Dev     | `npm run dev` (port 3000) | `npm run dev` (port 5173)   |
-| Build   | —                         | `npm run build`             |
+| Task      | Backend (`bingo-backend`)   | Frontend (`bingo-frontend`) |
+| --------- | --------------------------- | --------------------------- |
+| Install   | `npm ci`                    | `npm ci`                    |
+| Dev       | `npm run dev` (tsx, :3000)  | `npm run dev` (Vite, :5173) |
+| Lint      | `npm run lint`              | `npm run lint`              |
+| Format    | `npm run format`            | `npm run format`            |
+| Typecheck | `npm run typecheck`         | —                           |
+| Test      | `npm test`                  | `npm test`                  |
+| Coverage  | `npm run test:coverage`     | `npm run test:coverage`     |
+| Build     | `npm run build` (→ `dist/`) | `npm run build` (→ `dist/`) |
+| Start     | `npm start` (runs `dist/`)  | —                           |
+
+Backend tests run against in-memory SQLite (`DB_DIALECT=sqlite`, set by `vitest.config.js`);
+they never touch MySQL. CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck,
+tests with coverage and build for both apps.
 
 Copy `.env.example` to `.env` in each app before running locally.
 
 ## Code conventions
 
-- ES modules everywhere (`import`/`export`, explicit `.js` extensions in backend imports).
+- ES modules everywhere (`import`/`export`). Backend imports always use the `.js` extension,
+  also for `.ts` files (NodeNext resolution).
+- Backend is migrating to TypeScript: `model/`, `utils/`, `services/` are `.ts`; controllers
+  and routes are JS checked by `checkJs`. New backend files should be `.ts`. Shared types live
+  in `types/` (`models.ts`, `socket-events.ts`). The frontend stays in JS (JSDoc welcome).
+- The acting user always comes from the JWT (`req.userId`, `socket.data.user`), never from
+  `user_id` / `creator_id` in a body or query. Write routes use `requireAuth` /
+  `requireSelf`; request bodies are validated with zod (`validation/schemas.js`).
 - Backend layering: `routes` → `controller` → `services` / `model`. Put pure, testable logic
   in `utils/`; anything that holds timers, sockets or in-memory state goes in `services/`.
 - Emit socket events from controllers/services through `getIO()` (`socket.js`).
+- Prettier (`.prettierrc.json`) and ESLint flat config in each app.
 - Code, comments, commit messages and technical docs in **English**. User-facing game text
   (UI strings, API error messages shown to players) stays in **Spanish**.
 - Keep functions small; prefer early returns; no new dependencies without a reason.
