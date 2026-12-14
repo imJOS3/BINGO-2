@@ -11,6 +11,7 @@ import bingoRoutes from "./routes/bingoRoutes.js";
 import openapiSpec from "./docs/openapi.js";
 import { isOriginAllowed } from "./utils/allowedOrigins.js";
 import { isDatabaseReady } from "./database/status.js";
+import { applySecurity, DEFAULT_RATE_LIMITS } from "./middleware/security.js";
 
 /** CORS options shared by Express and Socket.IO. */
 export const createCorsOptions = (allowedOrigins) => ({
@@ -23,11 +24,12 @@ export const createCorsOptions = (allowedOrigins) => ({
 });
 
 /** Builds the Express app (no listening, no DB init) so it can be tested in isolation. */
-export const createApp = ({ corsOptions }) => {
+export const createApp = ({ corsOptions, rateLimits = DEFAULT_RATE_LIMITS }) => {
   const app = express();
 
+  applySecurity(app, rateLimits);
   app.use(cors(corsOptions));
-  app.use(express.json());
+  app.use(express.json({ limit: "50kb" }));
 
   // Lightweight liveness probe for uptime pings and the frontend wake-up screen.
   // Never touches MySQL so it answers even while the database is still connecting.
