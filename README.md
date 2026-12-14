@@ -9,9 +9,10 @@ Bingo en tiempo real para jugar en mesa: crear o unirse a una sala, marcar el ca
 
 | Entorno | URL |
 | --- | --- |
-| Web | [https://www.bingonline.fun](https://www.bingonline.fun) · [Vercel](https://bingo-2-ten.vercel.app) |
+| Web | [https://bingo-2-ten.vercel.app](https://bingo-2-ten.vercel.app) |
 | API | [https://bingo-backend-shwj.onrender.com](https://bingo-backend-shwj.onrender.com) |
 | Swagger | [https://bingo-backend-shwj.onrender.com/api/docs](https://bingo-backend-shwj.onrender.com/api/docs) |
+| Health | [https://bingo-backend-shwj.onrender.com/api/health](https://bingo-backend-shwj.onrender.com/api/health) |
 
 Local: API `http://localhost:3000` · Swagger `http://localhost:3000/api/docs` · front `http://localhost:5173`.
 
@@ -51,7 +52,7 @@ Inicio (/)
 
 El cliente guarda el JWT en `localStorage` (`authStore`). Rutas `/games`, `/game`, `/game/:id` y `/playing/:id` piden estar autenticado (invitado cuenta).
 
-Google Cloud: pantalla de consentimiento OAuth → ID de cliente web. Orígenes autorizados **sin barra final**: `http://localhost:5173`, `http://127.0.0.1:5173`, `https://bingo-2-ten.vercel.app`, `https://www.bingonline.fun`. En incógnito Google a veces responde 403 “origin not allowed”.
+Google Cloud: pantalla de consentimiento OAuth → ID de cliente web. Orígenes autorizados **sin barra final**: `http://localhost:5173`, `http://127.0.0.1:5173`, `https://bingo-2-ten.vercel.app`. En incógnito Google a veces responde 403 “origin not allowed”.
 
 ---
 
@@ -245,7 +246,7 @@ Misma URL que la API. El cliente usa `bingo-frontend/src/utils/socket.js`:
 - Contra **HTTPS** (Render): solo `websocket` (Render no tiene sticky sessions; el polling acaba en 404 y el navegador lo muestra como CORS).
 - Contra **HTTP local**: `polling` + `websocket`.
 
-CORS del servidor incluye `localhost:5173`, Vercel, `bingonline.fun` y `FRONTEND_URL`.
+CORS (REST y Socket.IO) usa `ALLOWED_ORIGINS` (lista separada por comas). Si no está definida, solo `http://localhost:5173` y `http://127.0.0.1:5173`. `FRONTEND_URL` se sigue sumando como origen extra.
 
 ### Cliente → servidor
 
@@ -328,7 +329,8 @@ No subas archivos `.env`.
 | `DB_SSL` / `DB_SSL_MODE` | `true` o `REQUIRED` en Aiven |
 | `JWT_SECRET` | Firma de tokens |
 | `GOOGLE_CLIENT_ID` | Mismo ID que el front |
-| `FRONTEND_URL` | Origen extra de CORS (p. ej. Vercel) |
+| `ALLOWED_ORIGINS` | Orígenes CORS separados por comas, sin barra final (p. ej. `https://bingo-2-ten.vercel.app`) |
+| `FRONTEND_URL` | Origen extra de CORS (legado; mejor usa `ALLOWED_ORIGINS`) |
 | `PORT` | **No** lo pongas en Render; lo asigna la plataforma |
 | `DB_SYNC_ALTER` | `true` solo para alterar tablas |
 
@@ -346,8 +348,19 @@ Tras cambiar un `.env`, reinicia ese servidor.
 ## Despliegue
 
 - **Frontend → Vercel.** Root `bingo-frontend`. Env: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
-- **Backend → Render.** Root `bingo-backend`, build `npm install`, start `npm start`, Node, rama `main`. Env: `DB_*`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `FRONTEND_URL=https://bingo-2-ten.vercel.app`. No definas `PORT`.
-- El plan free de Render **se duerme**; el primer request tarda. WebSockets deben estar activos (lo están por defecto).
+- **Backend → Render.** Root `bingo-backend`, build `npm install`, start `npm start`, Node, rama `main`. Env: `DB_*`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ALLOWED_ORIGINS=https://bingo-2-ten.vercel.app`. No definas `PORT`.
+- El plan free de Render **se duerme** tras ~15 min sin tráfico; el primer request tarda hasta ~1 min. Mientras tanto el front muestra "Despertando el servidor…" y reintenta solo. WebSockets deben estar activos (lo están por defecto).
+
+### Mantener despierto el backend (opcional, gratis)
+
+`GET /api/health` responde sin consultar MySQL, así que sirve como ping barato.
+
+1. Crea una cuenta en [cron-job.org](https://cron-job.org).
+2. **Create cronjob** → URL `https://bingo-backend-shwj.onrender.com/api/health`.
+3. Programación: **cada 10 minutos**. Método `GET`. Guarda.
+4. En el historial del job deberías ver respuestas `200` con `{"status":"ok", ...}`.
+
+Ten en cuenta que el plan free de Render da 750 h/mes de instancia: un servicio siempre despierto las consume casi todas.
 
 ---
 
