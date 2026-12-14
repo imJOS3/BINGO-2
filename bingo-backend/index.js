@@ -44,8 +44,7 @@ console.log(`CORS: ${allowedOrigins.join(', ')}`);
 const corsOptions = {
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    const clean = origin.replace(/\/$/, "");
-    callback(null, allowedOrigins.includes(clean));
+    callback(null, isOriginAllowed(origin, allowedOrigins));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -298,6 +297,7 @@ const initDatabase = async () => {
   await resumeTimeUps();
   await closeAbandonedGames();
   await scheduleStartupSweep();
+  markDatabaseReady();
 };
 
 const retryDatabaseInBackground = async () => {
