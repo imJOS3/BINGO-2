@@ -4,6 +4,7 @@ import games from "../model/games.js";
 import db from "../database/db.js";
 import { getIO } from "../socket.js";
 import { stopBallCaller } from "./ballCaller.js";
+import { toClientGame } from "../utils/gamePublic.js";
 import { Op } from "sequelize";
 
 export async function closeGameIfEmpty(game) {
@@ -30,7 +31,7 @@ export async function closeGameIfEmpty(game) {
     if (io) {
       const payload = {
         gameId: game.id,
-        game: game.get({ plain: true }),
+        game: toClientGame(game),
         reason: "empty",
       };
       io.emit("gameClosed", payload);
@@ -55,7 +56,7 @@ export async function closeDesertedGame(game) {
   if (io) {
     const payload = {
       gameId: game.id,
-      game: game.get({ plain: true }),
+      game: toClientGame(game),
       reason: "empty",
     };
     io.emit("gameClosed", payload);
@@ -127,7 +128,7 @@ export async function removePlayerFromGame(gameId, userId, { reason = "left" } =
   const { closed } = await closeGameIfEmpty(game);
   await game.reload();
 
-  const gamePayload = game.get({ plain: true });
+  const gamePayload = toClientGame(game);
   const payload = {
     gameId: game.id,
     userId: Number(userId),

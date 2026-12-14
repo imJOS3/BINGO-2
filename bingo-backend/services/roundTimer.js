@@ -8,6 +8,7 @@ import { getIO } from "../socket.js";
 import { stopBallCaller } from "./ballCaller.js";
 import { promoteSpectators } from "./playerRoster.js";
 import { countValidMarks } from "../utils/bingoCard/winPattern.js";
+import { toClientGame } from "../utils/gamePublic.js";
 
 /** Tramo final en el que cantar un bingo falso deja fuera de la ronda. */
 export const LAST_CALL_MS = 60000;
@@ -159,7 +160,7 @@ export const runConsolationRaffle = async (gameId) => {
           tickets: result.winner.tickets,
         }
       : null,
-    game: result.game.get({ plain: true }),
+    game: toClientGame(result.game),
     promoted,
   };
 

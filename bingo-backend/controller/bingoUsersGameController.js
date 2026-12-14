@@ -119,7 +119,12 @@ export const leaveGame = async (req, res) => {
     if (!result.ok) {
       return res.status(result.status).json({ message: result.message });
     }
-    res.status(200).json({ message: "Has salido de la partida exitosamente", game: result.game });
+    res
+      .status(200)
+      .json({
+        message: "Has salido de la partida exitosamente",
+        game: toClientGame(result.game, { viewerId: user_id }),
+      });
   } catch (error) {
     res.status(500).json({ message: "Algo salió mal. Inténtalo de nuevo." });
   }

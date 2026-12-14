@@ -702,7 +702,7 @@ export const claimWin = async (req, res) => {
     const payload = {
       gameId: result.game.id,
       winner: result.winner,
-      game: result.game,
+      game: toClientGame(result.game),
     };
 
     if (!result.alreadyFinished) {
