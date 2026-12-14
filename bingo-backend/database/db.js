@@ -31,32 +31,44 @@ const resolveDbHost = async (host) => {
   }
 };
 
-const resolvedHost = await resolveDbHost(dbHost);
+const createMysql = async () => {
+  const resolvedHost = await resolveDbHost(dbHost);
+  return new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASSWORD, {
+    host: resolvedHost,
+    port: Number(process.env.DB_PORT) || 3306,
+    dialect: "mysql",
+    logging: false,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+    dialectOptions: {
+      connectTimeout: 20000,
+      ...(useSsl
+        ? {
+            ssl: {
+              require: true,
+              // Aiven free: suficiente para conectar. Con CA local podrías poner true.
+              rejectUnauthorized: false,
+              servername: dbHost,
+            },
+          }
+        : {}),
+    },
+  });
+};
 
-const db = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASSWORD, {
-  host: resolvedHost,
-  port: Number(process.env.DB_PORT) || 3306,
-  dialect: "mysql",
-  logging: false,
-  pool: {
-    max: 5,
-    min: 0,
-    acquire: 30000,
-    idle: 10000,
-  },
-  dialectOptions: {
-    connectTimeout: 20000,
-    ...(useSsl
-      ? {
-          ssl: {
-            require: true,
-            // Aiven free: suficiente para conectar. Con CA local podrías poner true.
-            rejectUnauthorized: false,
-            servername: dbHost,
-          },
-        }
-      : {}),
-  },
-});
+// Tests run against an isolated in-memory SQLite database (DB_DIALECT=sqlite),
+// never against MySQL.
+const createSqlite = () =>
+  new Sequelize({
+    dialect: "sqlite",
+    storage: process.env.DB_STORAGE || ":memory:",
+    logging: false,
+  });
+
+const db = process.env.DB_DIALECT === "sqlite" ? createSqlite() : await createMysql();
 
 export default db;
