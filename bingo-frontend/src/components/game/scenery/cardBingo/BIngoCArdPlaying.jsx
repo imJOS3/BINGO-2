@@ -4,6 +4,8 @@ import useCalledNumbersStore from "../../../../../store/useCalledNumberStore";
 import useAuthStore from "../../../../../store/authStore";
 import useGameStore from "../../../../../store/gameStore";
 import useUsersGame from "../../../../../store/usersGame";
+import useSoundStore from "../../../../../store/soundStore";
+import { playSound } from "../../../../utils/sound";
 import { getRemainingSeconds } from "../chronometer/chronometer";
 
 const LETTERS = ["B", "I", "N", "G", "O"];
@@ -130,6 +132,8 @@ export default function BingoCardPlaying({ gameId }) {
 
     const number = selectedCard.numbers[letter][index];
     const key = `${letter}-${number}`;
+
+    playSound("mark", { muted: useSoundStore.getState().sfxMuted });
 
     setSelectedNumbers((prev) => {
       const next = { ...prev, [key]: true };

@@ -1,5 +1,17 @@
-import { describe, expect, it, vi } from "vitest";
-import { MUTE_STORAGE_KEY, SOUNDS, playSound, readMuted, writeMuted } from "../src/utils/sound";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  MUSIC_MUTE_KEY,
+  SFX_MUTE_KEY,
+  SOUNDS,
+  isMusicPlaying,
+  playSound,
+  readMusicMuted,
+  readSfxMuted,
+  startMusic,
+  stopMusic,
+  writeMusicMuted,
+  writeSfxMuted,
+} from "../src/utils/sound";
 
 function memoryStorage() {
   const data = new Map();
@@ -10,7 +22,12 @@ function memoryStorage() {
 }
 
 function fakeContext() {
-  const param = () => ({ setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+  const param = () => ({
+    value: 0.1,
+    setValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+    cancelScheduledValues: vi.fn(),
+  });
   const ctx = {
     state: "running",
     currentTime: 0,
@@ -23,23 +40,38 @@ function fakeContext() {
       start: vi.fn(),
       stop: vi.fn(),
     })),
-    createGain: vi.fn(() => ({ gain: param(), connect: (node) => node })),
+    createGain: vi.fn(() => ({ gain: param(), connect: (node) => node, disconnect: vi.fn() })),
   };
   return ctx;
 }
 
-describe("mute preference", () => {
-  it("defaults to not muted and persists changes", () => {
+afterEach(() => {
+  stopMusic();
+  vi.useRealTimers();
+});
+
+describe("mute preferences", () => {
+  it("keep sfx and music independent and persist changes", () => {
     const storage = memoryStorage();
-    expect(readMuted(storage)).toBe(false);
-    writeMuted(true, storage);
-    expect(storage.getItem(MUTE_STORAGE_KEY)).toBe("1");
-    expect(readMuted(storage)).toBe(true);
-    writeMuted(false, storage);
-    expect(readMuted(storage)).toBe(false);
+    expect(readSfxMuted(storage)).toBe(false);
+    expect(readMusicMuted(storage)).toBe(false);
+
+    writeSfxMuted(true, storage);
+    expect(storage.getItem(SFX_MUTE_KEY)).toBe("1");
+    expect(readSfxMuted(storage)).toBe(true);
+    // Music stays untouched.
+    expect(readMusicMuted(storage)).toBe(false);
+
+    writeMusicMuted(true, storage);
+    expect(storage.getItem(MUSIC_MUTE_KEY)).toBe("1");
+    expect(readMusicMuted(storage)).toBe(true);
+
+    writeSfxMuted(false, storage);
+    expect(readSfxMuted(storage)).toBe(false);
+    expect(readMusicMuted(storage)).toBe(true);
   });
 
-  it("survives a storage that throws", () => {
+  it("survive a storage that throws", () => {
     const broken = {
       getItem: () => {
         throw new Error("denied");
@@ -48,8 +80,10 @@ describe("mute preference", () => {
         throw new Error("denied");
       },
     };
-    expect(readMuted(broken)).toBe(false);
-    expect(() => writeMuted(true, broken)).not.toThrow();
+    expect(readSfxMuted(broken)).toBe(false);
+    expect(readMusicMuted(broken)).toBe(false);
+    expect(() => writeSfxMuted(true, broken)).not.toThrow();
+    expect(() => writeMusicMuted(true, broken)).not.toThrow();
   });
 });
 
@@ -80,5 +114,37 @@ describe("playSound", () => {
       throw new Error("boom");
     };
     expect(playSound("bingo", { muted: false, ctx })).toBe(false);
+  });
+});
+
+describe("background music", () => {
+  it("does not start when muted", () => {
+    const ctx = fakeContext();
+    expect(startMusic({ muted: true, ctx })).toBe(false);
+    expect(isMusicPlaying()).toBe(false);
+  });
+
+  it("does nothing without audio support", () => {
+    expect(startMusic({ muted: false, ctx: null })).toBe(false);
+    expect(isMusicPlaying()).toBe(false);
+  });
+
+  it("starts, schedules notes and stops cleanly", () => {
+    vi.useFakeTimers();
+    const ctx = fakeContext();
+    expect(startMusic({ muted: false, ctx })).toBe(true);
+    expect(isMusicPlaying()).toBe(true);
+    expect(ctx.createOscillator).toHaveBeenCalled();
+    stopMusic();
+    expect(isMusicPlaying()).toBe(false);
+  });
+
+  it("does not stack a second loop while already playing", () => {
+    vi.useFakeTimers();
+    const ctx = fakeContext();
+    expect(startMusic({ muted: false, ctx })).toBe(true);
+    expect(startMusic({ muted: false, ctx })).toBe(true);
+    expect(isMusicPlaying()).toBe(true);
+    stopMusic();
   });
 });

@@ -5,6 +5,22 @@ const clean = (origin: unknown): string =>
     .trim()
     .replace(/\/+$/, "");
 
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Turns a single allow-list entry into a matcher. Entries without a `*` match
+ * exactly; an entry with `*` becomes a wildcard where each `*` matches any run
+ * of characters that contains no dot, so it never crosses a subdomain boundary.
+ * This lets one entry such as `https://bingo-2-*-jos3s-projects.vercel.app`
+ * cover every Vercel preview deployment of that project automatically.
+ */
+const toMatcher = (entry: string): ((origin: string) => boolean) => {
+  const cleaned = clean(entry);
+  if (!cleaned.includes("*")) return (origin) => origin === cleaned;
+  const pattern = new RegExp(`^${escapeRegExp(cleaned).replace(/\\\*/g, "[^.]*")}$`);
+  return (origin) => pattern.test(origin);
+};
+
 /**
  * Builds the CORS allow-list from the environment.
  * ALLOWED_ORIGINS is a comma-separated list; FRONTEND_URL is kept as a legacy extra origin.
@@ -23,5 +39,8 @@ export const parseAllowedOrigins = (env: NodeJS.ProcessEnv = process.env): strin
   return [...new Set(origins)];
 };
 
-export const isOriginAllowed = (origin: unknown, allowList: string[]): boolean =>
-  allowList.includes(clean(origin));
+export const isOriginAllowed = (origin: unknown, allowList: string[]): boolean => {
+  const target = clean(origin);
+  if (!target) return false;
+  return allowList.some((entry) => toMatcher(entry)(target));
+};

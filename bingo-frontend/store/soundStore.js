@@ -1,13 +1,20 @@
 import { create } from "zustand";
-import { readMuted, writeMuted } from "../src/utils/sound";
+import { readMusicMuted, readSfxMuted, writeMusicMuted, writeSfxMuted } from "../src/utils/sound";
 
 const useSoundStore = create((set, get) => ({
-  muted: readMuted(),
+  sfxMuted: readSfxMuted(),
+  musicMuted: readMusicMuted(),
 
-  toggleMuted: () => {
-    const muted = !get().muted;
-    writeMuted(muted);
-    set({ muted });
+  toggleSfx: () => {
+    const sfxMuted = !get().sfxMuted;
+    writeSfxMuted(sfxMuted);
+    set({ sfxMuted });
+  },
+
+  toggleMusic: () => {
+    const musicMuted = !get().musicMuted;
+    writeMusicMuted(musicMuted);
+    set({ musicMuted });
   },
 }));
 
