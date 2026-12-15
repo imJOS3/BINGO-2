@@ -22,97 +22,128 @@ export const MUSIC_MUTE_KEY = "bingo.musicMuted";
  * }} Voice
  */
 
+// Every cue is built from the same C-major palette (notes below), so any two
+// that overlap stay consonant and the whole set feels like one instrument.
+// C4 261.63 · E4 329.63 · F4 349.23 · G4 392.00 · A4 440.00
+// C5 523.25 · D5 587.33 · E5 659.25 · G5 783.99 · A5 880.00
+// C6 1046.50 · E6 1318.51 · G6 1567.98
+//
+// Each event layers several voices into a chord (a soft noise transient for
+// attack, a triad for body, and a low sine for warmth) rather than a lone beep.
+
 /** @type {Record<string, Voice[]>} */
 export const SOUNDS = {
-  // Soft "pop" when a new ball is drawn — a quick click plus a dropping boop.
+  // A new ball: a soft marimba C-major triad with a gentle click and warm sub.
   ball: [
-    { kind: "noise", at: 0, duration: 0.03, gain: 0.07, freq: 1900, q: 1.2 },
-    { freq: 760, freqEnd: 420, at: 0, duration: 0.16, type: "sine", gain: 0.22, lowpass: 1900 },
-    { freq: 1140, freqEnd: 760, at: 0, duration: 0.1, type: "triangle", gain: 0.06, lowpass: 2400 },
+    { kind: "noise", at: 0, duration: 0.02, gain: 0.04, freq: 2200, q: 1.2 },
+    { freq: 523.25, at: 0, duration: 0.26, type: "triangle", gain: 0.13, detune: 5, lowpass: 2200 },
+    { freq: 659.25, at: 0, duration: 0.24, type: "triangle", gain: 0.1, detune: 5, lowpass: 2200 },
+    { freq: 783.99, at: 0, duration: 0.22, type: "sine", gain: 0.08, lowpass: 2600 },
+    { freq: 261.63, at: 0, duration: 0.28, type: "sine", gain: 0.07, lowpass: 1100 },
   ],
-  // Light wooden "tick" when the player marks a number.
+  // Marking a number: a light high chime (G5 + its octave).
   mark: [
-    { kind: "noise", at: 0, duration: 0.02, gain: 0.05, freq: 2600, q: 0.9 },
-    { freq: 560, freqEnd: 420, at: 0, duration: 0.05, type: "triangle", gain: 0.07 },
+    { kind: "noise", at: 0, duration: 0.015, gain: 0.03, freq: 3000, q: 0.8 },
+    { freq: 783.99, at: 0, duration: 0.09, type: "triangle", gain: 0.07, lowpass: 2600 },
+    { freq: 1046.5, at: 0, duration: 0.06, type: "sine", gain: 0.03 },
   ],
-  // Warm rising cue when entering the site / joining a table.
+  // Entering / joining: a rising C–E–G arpeggio that lands on a bright C.
   enter: [
-    { freq: 523.25, at: 0, duration: 0.14, type: "triangle", gain: 0.15, detune: 6, lowpass: 2400 },
-    {
-      freq: 783.99,
-      at: 0.1,
-      duration: 0.28,
-      type: "triangle",
-      gain: 0.17,
-      detune: 6,
-      lowpass: 2600,
-    },
-  ],
-  // Someone else shouted bingo — a friendly ding-dong.
-  bingo: [
-    { freq: 659.25, at: 0, duration: 0.16, type: "triangle", gain: 0.15, detune: 5, lowpass: 2500 },
-    {
-      freq: 880.0,
-      at: 0.14,
-      duration: 0.3,
-      type: "triangle",
-      gain: 0.15,
-      detune: 5,
-      lowpass: 2700,
-    },
-  ],
-  // You won (bingo or raffle) — a cheerful, warm arpeggio.
-  winner: [
-    { freq: 523.25, at: 0, duration: 0.16, type: "triangle", gain: 0.2, detune: 6, lowpass: 2600 },
+    { freq: 523.25, at: 0, duration: 0.14, type: "triangle", gain: 0.12, detune: 5, lowpass: 2400 },
     {
       freq: 659.25,
-      at: 0.11,
-      duration: 0.16,
+      at: 0.08,
+      duration: 0.14,
       type: "triangle",
-      gain: 0.2,
+      gain: 0.12,
+      detune: 5,
+      lowpass: 2500,
+    },
+    {
+      freq: 783.99,
+      at: 0.16,
+      duration: 0.3,
+      type: "triangle",
+      gain: 0.14,
+      detune: 5,
+      lowpass: 2600,
+    },
+    { freq: 1046.5, at: 0.16, duration: 0.3, type: "sine", gain: 0.06, lowpass: 3000 },
+  ],
+  // Someone else won: a bright C-major triad stab (E–G–C) with a sparkle.
+  bingo: [
+    { freq: 659.25, at: 0, duration: 0.24, type: "triangle", gain: 0.12, detune: 5, lowpass: 2600 },
+    { freq: 783.99, at: 0, duration: 0.24, type: "triangle", gain: 0.1, detune: 5, lowpass: 2600 },
+    { freq: 1046.5, at: 0, duration: 0.26, type: "sine", gain: 0.08, lowpass: 2800 },
+    { freq: 1318.51, at: 0.12, duration: 0.24, type: "sine", gain: 0.05, lowpass: 3200 },
+  ],
+  // You won: a quick C–E–G run into a ringing C-major chord with a bass root.
+  winner: [
+    { freq: 523.25, at: 0, duration: 0.14, type: "triangle", gain: 0.16, detune: 6, lowpass: 2600 },
+    {
+      freq: 659.25,
+      at: 0.1,
+      duration: 0.14,
+      type: "triangle",
+      gain: 0.16,
       detune: 6,
       lowpass: 2700,
     },
     {
       freq: 783.99,
-      at: 0.22,
-      duration: 0.18,
+      at: 0.2,
+      duration: 0.16,
       type: "triangle",
-      gain: 0.2,
+      gain: 0.16,
       detune: 6,
       lowpass: 2800,
     },
     {
-      freq: 1046.5,
-      at: 0.34,
-      duration: 0.5,
-      type: "triangle",
-      gain: 0.22,
-      detune: 7,
-      lowpass: 3000,
-    },
-  ],
-  // The round/game ended for everyone — a gentle resolving cadence.
-  gameOver: [
-    { freq: 659.25, at: 0, duration: 0.18, type: "triangle", gain: 0.15, detune: 5, lowpass: 2400 },
-    {
       freq: 523.25,
+      at: 0.32,
+      duration: 0.6,
+      type: "triangle",
+      gain: 0.14,
+      detune: 7,
+      lowpass: 2800,
+    },
+    {
+      freq: 659.25,
+      at: 0.32,
+      duration: 0.6,
+      type: "triangle",
+      gain: 0.12,
+      detune: 7,
+      lowpass: 2800,
+    },
+    { freq: 783.99, at: 0.32, duration: 0.6, type: "sine", gain: 0.1, lowpass: 3000 },
+    { freq: 1046.5, at: 0.32, duration: 0.66, type: "sine", gain: 0.1, lowpass: 3200 },
+    { freq: 261.63, at: 0.32, duration: 0.6, type: "sine", gain: 0.08, lowpass: 1100 },
+  ],
+  // Round over for everyone: a soft G–E descent resolving on a C-major chord.
+  gameOver: [
+    { freq: 783.99, at: 0, duration: 0.2, type: "triangle", gain: 0.12, detune: 5, lowpass: 2400 },
+    {
+      freq: 659.25,
       at: 0.16,
       duration: 0.2,
       type: "triangle",
-      gain: 0.15,
+      gain: 0.12,
       detune: 5,
       lowpass: 2300,
     },
     {
-      freq: 392.0,
-      at: 0.32,
-      duration: 0.5,
+      freq: 523.25,
+      at: 0.34,
+      duration: 0.6,
       type: "triangle",
-      gain: 0.16,
-      detune: 5,
-      lowpass: 2100,
+      gain: 0.12,
+      detune: 6,
+      lowpass: 2200,
     },
+    { freq: 659.25, at: 0.34, duration: 0.6, type: "sine", gain: 0.08, lowpass: 2400 },
+    { freq: 392.0, at: 0.34, duration: 0.6, type: "sine", gain: 0.09, lowpass: 1600 },
+    { freq: 261.63, at: 0.34, duration: 0.6, type: "sine", gain: 0.07, lowpass: 1100 },
   ],
 };
 
@@ -299,27 +330,40 @@ export function playSound(name, options = {}) {
  * @param {{ muted?: boolean, ctx?: AudioContext | null }} [options]
  * @returns {boolean}
  */
+// C-major pentatonic, so the countdown climbs in tune with the rest of the audio.
+const COUNTDOWN_SCALE = [
+  523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0,
+];
+
 export function playCountdownTick(secondsLeft, options = {}) {
   const muted = options.muted ?? readSfxMuted();
   if (muted) return false;
   const n = Math.max(1, Math.min(10, secondsLeft));
-  const freq = 420 + (10 - n) * 55; // ~420 Hz at 10s → ~915 Hz at 1s
+  const base = COUNTDOWN_SCALE[10 - n]; // climbs as the clock nears zero
   const strong = secondsLeft <= 3;
-  return emit(
-    [
-      { kind: "noise", at: 0, duration: 0.03, gain: strong ? 0.1 : 0.06, freq: 2600, q: 1 },
-      {
-        freq,
-        freqEnd: freq * 0.82,
-        at: 0,
-        duration: strong ? 0.12 : 0.07,
-        type: "triangle",
-        gain: strong ? 0.15 : 0.1,
-        lowpass: 3000,
-      },
-    ],
-    options.ctx ?? getContext()
-  );
+  const voices = [
+    { kind: "noise", at: 0, duration: 0.025, gain: strong ? 0.08 : 0.05, freq: 2600, q: 1 },
+    {
+      freq: base,
+      at: 0,
+      duration: strong ? 0.14 : 0.08,
+      type: "triangle",
+      gain: strong ? 0.14 : 0.09,
+      lowpass: 3000,
+    },
+    // A fifth above gives the tick harmonic body instead of a bare beep.
+    {
+      freq: base * 1.5,
+      at: 0,
+      duration: strong ? 0.14 : 0.08,
+      type: "sine",
+      gain: strong ? 0.07 : 0.04,
+    },
+  ];
+  if (strong) {
+    voices.push({ freq: base / 2, at: 0, duration: 0.18, type: "sine", gain: 0.06, lowpass: 1600 });
+  }
+  return emit(voices, options.ctx ?? getContext());
 }
 
 // --- Background music --------------------------------------------------------

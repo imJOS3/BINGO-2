@@ -170,12 +170,13 @@ describe("playCountdownTick", () => {
   it("schedules a tone over the final seconds", () => {
     const ctx = fakeContext();
     expect(playCountdownTick(7, { muted: false, ctx })).toBe(true);
-    expect(ctx.createOscillator).toHaveBeenCalledTimes(1);
+    expect(ctx.createOscillator).toHaveBeenCalled();
   });
 
-  it("uses a punchier tone in the last three seconds", () => {
+  it("uses a punchier, lower-reinforced tone in the last three seconds", () => {
     const ctx = fakeContext();
     expect(playCountdownTick(2, { muted: false, ctx })).toBe(true);
-    expect(ctx.createOscillator).toHaveBeenCalledTimes(1);
+    // Last 3s add a sub-octave voice, so more oscillators than earlier ticks.
+    expect(ctx.createOscillator.mock.calls.length).toBeGreaterThan(2);
   });
 });
