@@ -5,6 +5,7 @@ import BingoSidebar, { BingoMenuButton } from "../navBar/BingoSidebar";
 import BingoBall from "./scenery/structureBall/BingoBall";
 import useAuthStore from "../../../store/authStore";
 import { generateRandomBingoBalls } from "../../utils/bingoUtils";
+import LogoutConfirmModal from "../auth/LogoutConfirmModal";
 
 const FLOATING_LAYOUT = [
   { x: "6%", y: "18%", delay: 0, size: "sm" },
@@ -43,6 +44,7 @@ export default function BingoGame() {
   const [headerBalls] = useState(() => generateRandomBingoBalls(5, { keepLetterOrder: true }));
   const [playIconBalls] = useState(() => generateRandomBingoBalls(3, { keepLetterOrder: true }));
   const { logout, userInfo } = useAuthStore();
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   const actions = [
     {
@@ -249,10 +251,7 @@ export default function BingoGame() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              logout();
-              route("/");
-            }}
+            onClick={() => setConfirmLogout(true)}
             className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white/70 transition hover:border-bingo-red/50 hover:text-white"
           >
             Salir
@@ -268,6 +267,18 @@ export default function BingoGame() {
         subtitle="Bingo Online"
         actions={actions}
       />
+
+      {confirmLogout && (
+        <LogoutConfirmModal
+          isGuest={Boolean(userInfo?.isGuest)}
+          onCancel={() => setConfirmLogout(false)}
+          onConfirm={() => {
+            setConfirmLogout(false);
+            logout();
+            route("/");
+          }}
+        />
+      )}
     </div>
   );
 }
