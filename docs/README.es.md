@@ -55,7 +55,7 @@ Inicio (/)
 | Local    | Correo + contraseña    | Registro. JWT 1 h.                                 |
 | Google   | “Continuar con Google” | Mismo `GOOGLE_CLIENT_ID` en front y back. JWT 1 h. |
 
-El cliente guarda el JWT en `localStorage` (`authStore`). Rutas `/games`, `/game`, `/game/:id` y `/playing/:id` piden estar autenticado (invitado cuenta).
+El cliente guarda el JWT en `localStorage` (`authStore`). Al pulsar **Salir** se pide confirmación, y con la sesión abierta el navegador avisa antes de cerrar o recargar la pestaña (su texto es genérico: los navegadores no permiten personalizarlo). Rutas `/games`, `/game`, `/game/:id` y `/playing/:id` piden estar autenticado (invitado cuenta).
 
 Google Cloud: pantalla de consentimiento OAuth → ID de cliente web. Orígenes autorizados **sin barra final**: `http://localhost:5173`, `http://127.0.0.1:5173`, `https://bingo-2-ten.vercel.app`. En incógnito Google a veces responde 403 “origin not allowed”.
 
