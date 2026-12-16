@@ -11,9 +11,10 @@ import Games from "./routes/games/games";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./routes/NotFound";
+import { installLeaveGuard } from "./utils/leaveGuard";
 
 export function App() {
-  const { login, isAuthenticated } = useAuthStore();
+  const { login, isAuthenticated, auth } = useAuthStore();
   const [showNavBar, setShowNavBar] = useState(() => {
     const path = typeof window !== "undefined" ? window.location.pathname : "";
     return !(path.startsWith("/playing/") || /^\/game\/[^/]+$/.test(path));
@@ -22,6 +23,9 @@ export function App() {
   useEffect(() => {
     isAuthenticated();
   }, []);
+
+  // While signed in, closing or reloading the tab asks for confirmation first.
+  useEffect(() => (auth ? installLeaveGuard() : undefined), [auth]);
 
   const handleLogin = (token) => {
     login(token);
